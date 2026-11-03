@@ -9,6 +9,7 @@ import Transactions from "../features/Transactions/Transactions";
 import Settings from "../features/Settings/Settings";
 import Categories from "../features/Categories/Categories";
 import Profile from "../features/Profile/Profile";
+import Drafts from "../features/Drafts/Drafts";
 
 import RegisterPage from "../features/Auth/Register";
 import LoginPage from "../features/Auth/Login";
@@ -72,6 +73,11 @@ const router = createBrowserRouter([
       {
         path: ROUTES.categories,
         element: <Categories />,
+      },
+
+      {
+        path: ROUTES.drafts,
+        element: <Drafts />,
       },
 
       {

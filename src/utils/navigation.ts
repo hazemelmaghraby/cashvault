@@ -3,6 +3,7 @@ import {
   Wallet,
   ArrowLeftRight,
   ChartColumn,
+  FileText,
   Tags,
   Settings,
 } from "lucide-react";
@@ -29,6 +30,11 @@ export const navigation = [
     label: "Categories",
     path: ROUTES.categories,
     icon: Tags,
+  },
+  {
+    label: "Drafts",
+    path: ROUTES.drafts,
+    icon: FileText,
   },
   {
     label: "Settings",

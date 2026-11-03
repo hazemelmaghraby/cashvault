@@ -7,6 +7,7 @@ import { WalletProvider } from "./context/WalletContext";
 import { TransactionProvider } from "./context/TransactionContext";
 import { CategoryProvider } from "./context/CategoryContext";
 import { AuthProvider } from "./context/AuthContext";
+import { DraftProvider } from "./context/DraftsContext";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
@@ -14,7 +15,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <WalletProvider>
         <TransactionProvider>
           <CategoryProvider>
-            <RouterProvider router={router} />
+            <DraftProvider>
+              <RouterProvider router={router} />
+            </DraftProvider>
           </CategoryProvider>
         </TransactionProvider>
       </WalletProvider>

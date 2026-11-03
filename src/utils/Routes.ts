@@ -4,6 +4,7 @@ export const ROUTES = {
   wallets: "/wallets",
   transactions: "/transactions",
   categories: "/categories",
+  drafts: "/drafts",
   reports: "/reports",
   profile: "/profile",
   settings: "/settings",
