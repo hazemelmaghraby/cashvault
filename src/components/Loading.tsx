@@ -1,3 +1,4 @@
+
 import { LockKeyhole } from "lucide-react";
 
 interface LoadingProps {
@@ -7,118 +8,196 @@ interface LoadingProps {
 
 const Loading = ({
     fullScreen = true,
-    text = "Loading CashVault...",
+    text = "Preparing your financial workspace...",
 }: LoadingProps) => {
     return (
         <div
             className={`
-                flex items-center justify-center
+                relative flex items-center justify-center
+                overflow-hidden
                 bg-[var(--background)]
-                ${fullScreen ? "min-h-screen w-full" : "py-16"}
+                ${fullScreen ? "min-h-screen w-full" : "py-20"}
             `}
         >
-            <div className="flex flex-col items-center">
+            {/* Ambient background glow */}
+            {fullScreen && (
+                <>
+                    <div className="
+                        pointer-events-none absolute
+                        left-1/2 top-1/2
+                        h-72 w-72
+                        -translate-x-1/2 -translate-y-1/2
+                        rounded-full
+                        bg-[var(--accent)]
+                        opacity-[0.045]
+                        blur-[100px]
+                    " />
 
-                {/* Loader */}
-                <div className="relative flex h-16 w-16 items-center justify-center">
+                    <div className="
+                        pointer-events-none absolute
+                        inset-0
+                        bg-[radial-gradient(ellipse_at_center,transparent_20%,var(--background)_85%)]
+                    " />
+                </>
+            )}
 
-                    {/* Outer rotating ring */}
+            <div className="relative z-10 flex flex-col items-center">
+
+                {/* Animated emblem */}
+                <div className="relative flex h-24 w-24 items-center justify-center">
+
+                    {/* Outer orbit */}
                     <div
                         className="
                             absolute inset-0
                             rounded-full
-                            border-2
-                            border-[var(--border)]
+                            border border-[var(--border)]
                             border-t-[var(--accent)]
                             animate-spin
                         "
-                        style={{
-                            animationDuration: "1.4s",
-                        }}
+                        style={{ animationDuration: "3s" }}
                     />
 
-                    {/* Inner subtle ring */}
+                    {/* Second orbit */}
                     <div
                         className="
                             absolute inset-2
                             rounded-full
-                            border
+                            border border-dashed
                             border-[var(--accent)]
-                            opacity-20
-                            animate-pulse
+                            opacity-30
+                            animate-spin
                         "
+                        style={{
+                            animationDuration: "8s",
+                            animationDirection: "reverse",
+                        }}
                     />
 
-                    {/* Center icon */}
-                    <div
-                        className="
-                            relative
-                            flex h-9 w-9
-                            items-center justify-center
-                            rounded-xl
-                            bg-[var(--surface)]
-                            shadow-sm
-                        "
-                    >
+                    {/* Ambient glow */}
+                    <div className="
+                        absolute inset-5
+                        rounded-full
+                        bg-[var(--accent)]
+                        opacity-10
+                        blur-xl
+                        animate-pulse
+                    " />
+
+                    {/* Center emblem */}
+                    <div className="
+                        relative flex h-12 w-12
+                        items-center justify-center
+                        rounded-2xl
+                        border border-[var(--accent-border)]
+                        bg-[var(--surface-elevated)]
+                        shadow-[0_0_30px_rgba(139,92,246,0.12)]
+                    ">
                         <LockKeyhole
                             className="
-                                h-4 w-4
+                                h-5 w-5
                                 text-[var(--accent)]
                             "
-                            strokeWidth={2}
+                            strokeWidth={1.8}
                         />
                     </div>
 
+                    {/* Orbiting indicator */}
+                    <span className="
+                        absolute right-2 top-2
+                        h-2 w-2
+                        rounded-full
+                        bg-[var(--accent)]
+                        shadow-[0_0_10px_var(--accent)]
+                    " />
+
                 </div>
 
-                {/* Brand */}
-                <div className="mt-5 text-center">
+                {/* Brand identity */}
+                <div className="mt-8 text-center">
 
-                    <p
-                        className="
-                            text-sm
-                            font-bold
-                            tracking-[0.18em]
-                            text-[var(--text-primary)]
-                        "
-                    >
+                    <h2 className="
+                        text-sm font-bold
+                        tracking-[0.28em]
+                        text-[var(--text-primary)]
+                    ">
                         CASHVAULT
-                    </p>
+                    </h2>
 
-                    <p
-                        className="
-                            mt-1
-                            text-xs
-                            text-[var(--text-muted)]
-                        "
-                    >
+                    <div className="
+                        mx-auto mt-3
+                        h-px w-10
+                        bg-[var(--accent)]
+                        opacity-70
+                    " />
+
+                    <p className="
+                        mt-4
+                        text-xs font-medium
+                        tracking-wide
+                        text-[var(--text-muted)]
+                    ">
                         {text}
                     </p>
 
                 </div>
 
-                {/* Loading dots */}
-                <div className="mt-4 flex items-center gap-1.5">
-
-                    {[0, 1, 2].map((dot) => (
-                        <span
-                            key={dot}
-                            className="
-                                h-1.5 w-1.5
-                                rounded-full
-                                bg-[var(--accent)]
-                                opacity-40
-                                animate-pulse
-                            "
-                            style={{
-                                animationDelay: `${dot * 180}ms`,
-                            }}
-                        />
-                    ))}
-
+                {/* Progress animation */}
+                <div className="
+                    mt-7 h-[3px] w-32
+                    overflow-hidden
+                    rounded-full
+                    bg-[var(--border)]
+                ">
+                    <div
+                        className="
+                            h-full w-1/2
+                            rounded-full
+                            bg-[var(--accent)]
+                            shadow-[0_0_12px_var(--accent)]
+                            animate-loading-progress
+                        "
+                    />
                 </div>
 
+                {/* Footer */}
+                <p className="
+                    mt-5
+                    text-[9px]
+                    font-medium
+                    uppercase
+                    tracking-[0.2em]
+                    text-[var(--text-disabled)]
+                ">
+                    Personal finance · Simplified
+                </p>
+
             </div>
+
+            {/* Component animation */}
+            <style>{`
+                @keyframes loading-progress {
+                    0% {
+                        transform: translateX(-110%);
+                    }
+                    100% {
+                        transform: translateX(210%);
+                    }
+                }
+
+                .animate-loading-progress {
+                    animation: loading-progress 1.5s
+                        ease-in-out infinite;
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+                    .animate-spin,
+                    .animate-pulse,
+                    .animate-loading-progress {
+                        animation: none !important;
+                    }
+                }
+            `}</style>
         </div>
     );
 };

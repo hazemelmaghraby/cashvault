@@ -11,4 +11,5 @@ export const ROUTES = {
   register: "/register",
   login: "/login",
   transactionPage: "transactions/:transactionId/receipt",
+  invitationCodeGenerator: "/admin/invitation-code-generator",
 } as const;

@@ -16,7 +16,8 @@ import LoginPage from "../features/Auth/Login";
 
 import ReceiptPage from "../features/Transactions/pages/TransactionReceiptPage";
 import LandingPage from "../features/LandingPage";
-
+import InvitationCodeGenerator from "../Adminstration/InvitationCodeGenerator";
+export const APP_VERSION = import.meta.env.PACKAGE_VERSION;
 import { ROUTES } from "../utils/Routes";
 
 const router = createBrowserRouter([
@@ -92,6 +93,10 @@ const router = createBrowserRouter([
       {
         path: ROUTES.reports,
         element: <Reports />,
+      },
+      {
+        path: ROUTES.invitationCodeGenerator,
+        element: <InvitationCodeGenerator />,
       },
     ],
   },

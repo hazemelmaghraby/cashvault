@@ -8,10 +8,12 @@ import { TransactionProvider } from "./context/TransactionContext";
 import { CategoryProvider } from "./context/CategoryContext";
 import { AuthProvider } from "./context/AuthContext";
 import { DraftProvider } from "./context/DraftsContext";
+import { InvitationProvider } from "./context/InvitationContext";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <AuthProvider>
+       <InvitationProvider>
       <WalletProvider>
         <TransactionProvider>
           <CategoryProvider>
@@ -21,6 +23,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           </CategoryProvider>
         </TransactionProvider>
       </WalletProvider>
+      </InvitationProvider>
     </AuthProvider>
   </React.StrictMode>
 );

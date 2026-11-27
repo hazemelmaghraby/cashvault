@@ -6,6 +6,8 @@ import PleaseSignInPage from "../constants/PleaseSignInPage";
 import Loading from "../Loading";
 import { useState } from "react";
 import Button from "../ui/Button";
+import { useWidgetSync } from "../../hooks/useWidgetSync";
+import UninvitedPage  from "../constants/UninvitedPage";
 
 const ROLE_STYLES = {
   user: {
@@ -80,6 +82,7 @@ const ROLE_STYLES = {
 } as const;
 
 const AppLayout = () => {
+  useWidgetSync();
   const location = useLocation();
 
   const { profile, user, loading, logout } = useAuth();
@@ -113,6 +116,12 @@ const AppLayout = () => {
 
   if (!user && !loading) {
     return <PleaseSignInPage />;
+  }
+
+  if(profile?.status === "uninvited") {
+    return (
+      <UninvitedPage />
+    );
   }
 
   return (

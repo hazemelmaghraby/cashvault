@@ -103,7 +103,7 @@ export const AuthProvider = ({
                     .join(" ") ?? "",
             email: currentUser.email ?? "",
             role: "user",
-            status: "active",
+            status: "uninvited",
             currency: "EGP",
         };
 
@@ -171,7 +171,7 @@ export const AuthProvider = ({
             lastName,
             email,
             role: "user",
-            status: "active",
+            status: "uninvited",
             currency: "EGP",
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),

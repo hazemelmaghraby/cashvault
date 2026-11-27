@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import { useAuth } from "../../context/AuthContext";
+import Logo from "../../assets/Logo.png";
 
 const LoginPage = () => {
     const navigate = useNavigate();
@@ -85,8 +86,12 @@ const LoginPage = () => {
 
                 {/* Header */}
                 <div className="mb-8 text-center">
-                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent)] text-lg font-bold text-white shadow-lg shadow-[var(--accent)]/20">
-                        C
+                    <div className="mx-auto mb-4 flex h-15 w-15 items-center justify-center rounded-2xl shadow-lg shadow-(--accent)/20">
+                        <img
+                            src={Logo}
+                            alt="CashVault"
+                            className="h-15 w-15 object-contain"
+                        />
                     </div>
 
                     <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
