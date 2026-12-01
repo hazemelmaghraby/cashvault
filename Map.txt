@@ -83,9 +83,15 @@ Monthly Reports ✅
 
 Issues - Bugs & Fixes
 register/login pages redirection when logged in ✅
-Delete/Reverse transaction function isn't working ❌
+Delete/Reverse transaction function isn't working ✅
 loading state instead of showing user not logged in until the data fetches ✅
 
 Phase 11 -- Advanced #3
 Arabic i18n	❌
 Budgets	❌
+
+404 Page ✅
+Sidebar adjustments ✅
+Admin Dashboard
+Grouped Transactions✅
+Encrypted Transactions

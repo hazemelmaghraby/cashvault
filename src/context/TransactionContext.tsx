@@ -1,3 +1,4 @@
+
 import {
     createContext,
     useEffect,
@@ -12,16 +13,31 @@ import {
     runTransaction as firestoreTransaction,
     writeBatch,
     getDocs,
+    setDoc,
 } from "firebase/firestore";
 
 import { db } from "../firebase/firestore";
 import { useAuth } from "./AuthContext";
 
-import type { Transaction } from "../features/Transactions/types/transactionTypes";
+import type {
+    Transaction,
+    TransactionGroup,
+} from "../features/Transactions/types/transactionTypes";
 
 type TransactionContextType = {
     transactions: Transaction[];
     loading: boolean;
+    groups: TransactionGroup[];
+
+    createTransactionGroup: (
+        name: string,
+        description?: string,
+        date?: Date | string
+    ) => Promise<string>;
+
+    deleteTransactionGroup: (
+        groupId: string
+    ) => Promise<void>;
 
     addTransaction: (
         transaction: Transaction
@@ -78,6 +94,10 @@ export const TransactionProvider = ({
     const [loading, setLoading] =
         useState(true);
 
+    // NEW: Transaction groups state.
+    const [groups, setGroups] =
+        useState<TransactionGroup[]>([]);
+
     /*
     ============================================================
     LOAD TRANSACTIONS
@@ -130,6 +150,103 @@ export const TransactionProvider = ({
 
     /*
     ============================================================
+    NEW: LOAD TRANSACTION GROUPS
+    ============================================================
+    */
+
+    useEffect(() => {
+        if (!user) {
+            setGroups([]);
+            return;
+        }
+
+        const groupsRef = collection(
+            db,
+            "users",
+            user.uid,
+            "transactionGroups"
+        );
+
+        const unsubscribe = onSnapshot(
+            groupsRef,
+            (snapshot) => {
+                const groupData: TransactionGroup[] =
+                    snapshot.docs.map((document) => ({
+                        id: document.id,
+                        ...(document.data() as Omit<
+                            TransactionGroup,
+                            "id"
+                        >),
+                    }));
+
+                setGroups(
+                    groupData.sort(
+                        (a, b) =>
+                            new Date(b.date).getTime() -
+                            new Date(a.date).getTime()
+                    )
+                );
+            },
+            (error) => {
+                console.error(
+                    "Failed to load transaction groups:",
+                    error
+                );
+            }
+        );
+
+        return unsubscribe;
+    }, [user]);
+
+    /*
+    ============================================================
+    NEW: CREATE TRANSACTION GROUP
+    ============================================================
+    */
+
+    const createTransactionGroup = async (
+        name: string,
+        description = "",
+        date: Date | string = new Date().toISOString()
+    ): Promise<string> => {
+        if (!user) {
+            throw new Error(
+                "User is not authenticated"
+            );
+        }
+
+        const cleanName = name.trim();
+
+        if (!cleanName) {
+            throw new Error(
+                "Group name is required"
+            );
+        }
+
+        const groupRef = doc(
+            db,
+            "users",
+            user.uid,
+            "transactionGroups",
+            crypto.randomUUID()
+        );
+
+        const now = new Date().toISOString();
+
+        await setDoc(groupRef, {
+            name: cleanName,
+            description: description.trim(),
+            date,
+            transactionIds: [],
+            createdAt: now,
+            updatedAt: now,
+        });
+
+        return groupRef.id;
+    };
+
+    /*
+    ============================================================
     ADD INCOME / EXPENSE
     ============================================================
     */
@@ -171,6 +288,17 @@ export const TransactionProvider = ({
             transaction.walletId
         );
 
+        // NEW: Reference the group if this is a grouped transaction.
+        const groupRef = transaction.groupId
+            ? doc(
+                db,
+                "users",
+                user.uid,
+                "transactionGroups",
+                transaction.groupId
+            )
+            : null;
+
         await firestoreTransaction(
             db,
             async (tx) => {
@@ -181,6 +309,30 @@ export const TransactionProvider = ({
                     throw new Error(
                         "Wallet not found"
                     );
+                }
+
+                // NEW: Read and validate the group.
+                let groupTransactionIds: string[] | null = null;
+
+                if (groupRef) {
+                    const groupSnapshot =
+                        await tx.get(groupRef);
+
+                    if (!groupSnapshot.exists()) {
+                        throw new Error(
+                            "Transaction group not found"
+                        );
+                    }
+
+                    groupTransactionIds = (
+                        groupSnapshot.data().transactionIds ?? []
+                    ) as string[];
+
+                    if (groupTransactionIds.length >= 300) {
+                        throw new Error(
+                            "This group has reached its 300-transaction limit."
+                        );
+                    }
                 }
 
                 const wallet =
@@ -268,8 +420,29 @@ export const TransactionProvider = ({
 
                         status:
                             transaction.status,
+
+                        // NEW: Save the group ID when applicable.
+                        ...(transaction.groupId
+                            ? {
+                                groupId: transaction.groupId,
+                            }
+                            : {}),
                     }
                 );
+
+                // NEW: Add the transaction ID to its group.
+                if (groupRef && groupTransactionIds) {
+                    tx.update(
+                        groupRef,
+                        {
+                            transactionIds: [
+                                ...groupTransactionIds,
+                                transactionRef.id,
+                            ],
+                            updatedAt: new Date().toISOString(),
+                        }
+                    );
+                }
 
                 tx.update(
                     walletRef,
@@ -348,6 +521,17 @@ export const TransactionProvider = ({
             transaction.id || createTransactionId()
         );
 
+        // NEW: Reference the group if this is a grouped transfer.
+        const groupRef = transaction.groupId
+            ? doc(
+                db,
+                "users",
+                user.uid,
+                "transactionGroups",
+                transaction.groupId
+            )
+            : null;
+
         await firestoreTransaction(
             db,
             async (tx) => {
@@ -373,6 +557,30 @@ export const TransactionProvider = ({
                     throw new Error(
                         "Destination wallet not found"
                     );
+                }
+
+                // NEW: Read and validate the group.
+                let groupTransactionIds: string[] | null = null;
+
+                if (groupRef) {
+                    const groupSnapshot =
+                        await tx.get(groupRef);
+
+                    if (!groupSnapshot.exists()) {
+                        throw new Error(
+                            "Transaction group not found"
+                        );
+                    }
+
+                    groupTransactionIds = (
+                        groupSnapshot.data().transactionIds ?? []
+                    ) as string[];
+
+                    if (groupTransactionIds.length >= 300) {
+                        throw new Error(
+                            "This group has reached its 300-transaction limit."
+                        );
+                    }
                 }
 
                 const sourceWallet =
@@ -489,8 +697,29 @@ export const TransactionProvider = ({
 
                         status:
                             transaction.status,
+
+                        // NEW: Save the group ID when applicable.
+                        ...(transaction.groupId
+                            ? {
+                                groupId: transaction.groupId,
+                            }
+                            : {}),
                     }
                 );
+
+                // NEW: Add the transfer ID to its group.
+                if (groupRef && groupTransactionIds) {
+                    tx.update(
+                        groupRef,
+                        {
+                            transactionIds: [
+                                ...groupTransactionIds,
+                                transactionRef.id,
+                            ],
+                            updatedAt: new Date().toISOString(),
+                        }
+                    );
+                }
 
                 /*
                 ------------------------------------------------
@@ -1076,6 +1305,228 @@ export const TransactionProvider = ({
 
     /*
     ============================================================
+    NEW: DELETE TRANSACTION GROUP
+    ============================================================
+    */
+
+    const deleteTransactionGroup = async (
+        groupId: string
+    ): Promise<void> => {
+        if (!user) {
+            throw new Error(
+                "User is not authenticated"
+            );
+        }
+
+        if (!groupId) {
+            throw new Error(
+                "Group ID is required"
+            );
+        }
+
+        const groupRef = doc(
+            db,
+            "users",
+            user.uid,
+            "transactionGroups",
+            groupId
+        );
+
+        await firestoreTransaction(
+            db,
+            async (tx) => {
+                // Read group.
+                const groupSnapshot =
+                    await tx.get(groupRef);
+
+                if (!groupSnapshot.exists()) {
+                    throw new Error(
+                        "Transaction group not found"
+                    );
+                }
+
+                const transactionIds = (
+                    groupSnapshot.data().transactionIds ?? []
+                ) as string[];
+
+                if (transactionIds.length > 300) {
+                    throw new Error(
+                        "This group is too large to delete safely in one operation."
+                    );
+                }
+
+                // Read all group transactions.
+                const transactionRefs = transactionIds.map(
+                    (id) =>
+                        doc(
+                            db,
+                            "users",
+                            user.uid,
+                            "transactions",
+                            id
+                        )
+                );
+
+                const transactionSnapshots =
+                    await Promise.all(
+                        transactionRefs.map((ref) =>
+                            tx.get(ref)
+                        )
+                    );
+
+                const transactionsToDelete =
+                    transactionSnapshots.map(
+                        (snapshot, index) => {
+                            if (!snapshot.exists()) {
+                                throw new Error(
+                                    "A transaction in this group could not be found. No data was deleted."
+                                );
+                            }
+
+                            return {
+                                ref: transactionRefs[index],
+                                data: snapshot.data() as Transaction,
+                            };
+                        }
+                    );
+
+                // Collect affected wallets.
+                const walletIds = new Set<string>();
+
+                for (const { data } of transactionsToDelete) {
+                    if (data.groupId !== groupId) {
+                        throw new Error(
+                            "A transaction in this group has an invalid group ID. Deletion stopped."
+                        );
+                    }
+
+                    walletIds.add(data.walletId);
+
+                    if (data.type === "transfer") {
+                        if (!data.toWalletId) {
+                            throw new Error(
+                                "A transfer in this group is missing its destination wallet."
+                            );
+                        }
+
+                        walletIds.add(data.toWalletId);
+                    }
+                }
+
+                // Check Firestore's 500-write limit.
+                if (
+                    transactionIds.length +
+                    walletIds.size +
+                    1 > 500
+                ) {
+                    throw new Error(
+                        "This group affects too many records to delete atomically."
+                    );
+                }
+
+                // Read all affected wallets.
+                const walletRefs = new Map(
+                    [...walletIds].map((walletId) => [
+                        walletId,
+                        doc(
+                            db,
+                            "users",
+                            user.uid,
+                            "wallets",
+                            walletId
+                        ),
+                    ])
+                );
+
+                const walletSnapshots =
+                    await Promise.all(
+                        [...walletRefs.values()].map((ref) =>
+                            tx.get(ref)
+                        )
+                    );
+
+                const balances = new Map<string, number>();
+
+                [...walletRefs.keys()].forEach(
+                    (walletId, index) => {
+                        const snapshot = walletSnapshots[index];
+
+                        if (!snapshot.exists()) {
+                            throw new Error(
+                                "A wallet used by this group no longer exists. No data was deleted."
+                            );
+                        }
+
+                        balances.set(
+                            walletId,
+                            Number(
+                                snapshot.data().balance ?? 0
+                            )
+                        );
+                    }
+                );
+
+                // Reverse each transaction's wallet effect.
+                for (const { data } of transactionsToDelete) {
+                    if (data.type === "expense") {
+                        balances.set(
+                            data.walletId,
+                            balances.get(data.walletId)! +
+                            data.amount
+                        );
+                    } else if (data.type === "income") {
+                        balances.set(
+                            data.walletId,
+                            balances.get(data.walletId)! -
+                            data.amount
+                        );
+                    } else if (data.type === "transfer") {
+                        const destinationId = data.toWalletId!;
+
+                        balances.set(
+                            data.walletId,
+                            balances.get(data.walletId)! +
+                            data.amount
+                        );
+
+                        balances.set(
+                            destinationId,
+                            balances.get(destinationId)! -
+                            data.amount
+                        );
+                    }
+                }
+
+                // Prevent negative balances after reversal.
+                for (const balance of balances.values()) {
+                    if (balance < 0) {
+                        throw new Error(
+                            "This group cannot be deleted because reversing its transactions would make a wallet balance negative."
+                        );
+                    }
+                }
+
+                // All reads are complete. Apply changes atomically.
+                for (const [walletId, balance] of balances) {
+                    tx.update(
+                        walletRefs.get(walletId)!,
+                        {
+                            balance,
+                        }
+                    );
+                }
+
+                for (const { ref } of transactionsToDelete) {
+                    tx.delete(ref);
+                }
+
+                tx.delete(groupRef);
+            }
+        );
+    };
+
+    /*
+    ============================================================
     DELETE TRANSACTION
     ============================================================
     */
@@ -1109,6 +1560,36 @@ export const TransactionProvider = ({
 
                 const transaction =
                     snapshot.data() as Transaction;
+
+                // NEW: Read the group if this transaction belongs to one.
+                let groupRef:
+                    | ReturnType<typeof doc>
+                    | null = null;
+
+                let groupTransactionIds: string[] | null = null;
+
+                if (transaction.groupId) {
+                    groupRef = doc(
+                        db,
+                        "users",
+                        user.uid,
+                        "transactionGroups",
+                        transaction.groupId
+                    );
+
+                    const groupSnapshot =
+                        await tx.get(groupRef);
+
+                    if (!groupSnapshot.exists()) {
+                        throw new Error(
+                            "The transaction's group could not be found. Nothing was deleted."
+                        );
+                    }
+
+                    groupTransactionIds = (
+                        groupSnapshot.data().transactionIds ?? []
+                    ) as string[];
+                }
 
                 /*
                 =================================================
@@ -1212,6 +1693,22 @@ export const TransactionProvider = ({
                         transactionRef
                     );
 
+                    // NEW: Remove this transaction ID from its group.
+                    if (groupRef && groupTransactionIds) {
+                        tx.update(
+                            groupRef,
+                            {
+                                transactionIds:
+                                    groupTransactionIds.filter(
+                                        (transactionId) =>
+                                            transactionId !== id
+                                    ),
+                                updatedAt:
+                                    new Date().toISOString(),
+                            }
+                        );
+                    }
+
                     return;
                 }
 
@@ -1273,83 +1770,149 @@ export const TransactionProvider = ({
                 tx.delete(
                     transactionRef
                 );
+
+                // NEW: Remove this transaction ID from its group.
+                if (groupRef && groupTransactionIds) {
+                    tx.update(
+                        groupRef,
+                        {
+                            transactionIds:
+                                groupTransactionIds.filter(
+                                    (transactionId) =>
+                                        transactionId !== id
+                                ),
+                            updatedAt:
+                                new Date().toISOString(),
+                        }
+                    );
+                }
             }
         );
     };
 
-                    /*
-                =================================================
-                Clear All Wallets Balances
-                =================================================
-                */
+    /*
+    ============================================================
+    CLEAR ALL WALLETS BALANCES
+    ============================================================
+    */
 
-const clearAllWalletsBalances = async (): Promise<void> => {
-    if (!user) {
-        throw new Error("User is not authenticated");
-    }
+    const clearAllWalletsBalances = async (): Promise<void> => {
+        if (!user) {
+            throw new Error(
+                "User is not authenticated"
+            );
+        }
 
-    const walletsRef = collection(
-        db,
-        "users",
-        user.uid,
-        "wallets"
-    );
+        const walletsRef = collection(
+            db,
+            "users",
+            user.uid,
+            "wallets"
+        );
 
-    const walletsSnapshot = await getDocs(walletsRef);
+        const walletsSnapshot =
+            await getDocs(walletsRef);
 
-    if (walletsSnapshot.empty) {
-        return;
-    }
+        if (walletsSnapshot.empty) {
+            return;
+        }
 
-    const batch = writeBatch(db);
-
-    walletsSnapshot.forEach((walletDoc) => {
-        batch.update(walletDoc.ref, {
-            balance: 0,
-        });
-    });
-
-    await batch.commit();
-};
-
-const clearTransactions = async (): Promise<void> => {
-    if (!user) {
-        throw new Error("User is not authenticated");
-    }
-
-    const walletsRef = collection(
-        db,
-        "users",
-        user.uid,
-        "transactions"
-    );
-
-    const transactionSnapshot = await getDocs(walletsRef);
-
-    if (transactionSnapshot.empty) {
-        return;
-    }
-
-    const transactionDocs = transactionSnapshot.docs;
-    for (let index = 0; index < transactionDocs.length; index += 500) {
         const batch = writeBatch(db);
-        transactionDocs.slice(index, index + 500).forEach((transactionDoc) => {
-            batch.delete(transactionDoc.ref);
-        });
-        await batch.commit();
-    }
-};
 
+        walletsSnapshot.forEach((walletDoc) => {
+            batch.update(
+                walletDoc.ref,
+                {
+                    balance: 0,
+                }
+            );
+        });
+
+        await batch.commit();
+    };
+
+    /*
+    ============================================================
+    CLEAR TRANSACTIONS AND GROUPS
+    ============================================================
+    */
+
+    const clearTransactions = async (): Promise<void> => {
+        if (!user) {
+            throw new Error(
+                "User is not authenticated"
+            );
+        }
+
+        const transactionsRef = collection(
+            db,
+            "users",
+            user.uid,
+            "transactions"
+        );
+
+        const groupsRef = collection(
+            db,
+            "users",
+            user.uid,
+            "transactionGroups"
+        );
+
+        const [
+            transactionSnapshot,
+            groupSnapshot,
+        ] = await Promise.all([
+            getDocs(transactionsRef),
+            getDocs(groupsRef),
+        ]);
+
+        const refs = [
+            ...transactionSnapshot.docs.map(
+                (item) => item.ref
+            ),
+            ...groupSnapshot.docs.map(
+                (item) => item.ref
+            ),
+        ];
+
+        for (
+            let index = 0;
+            index < refs.length;
+            index += 500
+        ) {
+            const batch = writeBatch(db);
+
+            refs
+                .slice(index, index + 500)
+                .forEach((ref) => {
+                    batch.delete(ref);
+                });
+
+            await batch.commit();
+        }
+    };
+
+    /*
+    ============================================================
+    CONTEXT PROVIDER
+    ============================================================
+    */
 
     return (
         <TransactionContext.Provider
             value={{
                 transactions,
                 loading,
+                groups,
+
+                createTransactionGroup,
+                deleteTransactionGroup,
+
                 addTransaction,
                 transferMoney,
                 editTransaction,
                 removeTransaction,
+
                 clearAllWalletsBalances,
                 clearTransactions,
             }}

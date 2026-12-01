@@ -122,7 +122,7 @@ const RegisterPage = () => {
                         <Input
                             id="firstName"
                             label="First name"
-                            placeholder="Hazem"
+                            placeholder="John"
                             value={firstName}
                             onChange={(e) => setFirstName(e.target.value)}
                             disabled={registerLoading}
@@ -131,7 +131,7 @@ const RegisterPage = () => {
                         <Input
                             id="lastName"
                             label="Last name"
-                            placeholder="Mohamed"
+                            placeholder="Doe"
                             value={lastName}
                             onChange={(e) => setLastName(e.target.value)}
                             disabled={registerLoading}

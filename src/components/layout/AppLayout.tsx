@@ -1,13 +1,15 @@
-import { Outlet, NavLink, useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { navigation } from "../../utils/navigation";
 import { useAuth } from "../../context/AuthContext";
 import PleaseSignInPage from "../constants/PleaseSignInPage";
 import Loading from "../Loading";
-import { useState } from "react";
 import Button from "../ui/Button";
 import { useWidgetSync } from "../../hooks/useWidgetSync";
 import UninvitedPage  from "../constants/UninvitedPage";
+import { Outlet, NavLink, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+
+import AccountDrawer from "./AccountDrawer";
 
 const ROLE_STYLES = {
   user: {
@@ -84,6 +86,13 @@ const ROLE_STYLES = {
 const AppLayout = () => {
   useWidgetSync();
   const location = useLocation();
+
+const [accountDrawerOpen, setAccountDrawerOpen] = useState(false);
+
+
+useEffect(() => {
+    setAccountDrawerOpen(false);
+}, [location.pathname]);
 
   const { profile, user, loading, logout } = useAuth();
 
@@ -170,6 +179,11 @@ const AppLayout = () => {
             setSidebarCollapsed((current) => !current)
           }
         />
+
+        <AccountDrawer
+  open={accountDrawerOpen}
+  onClose={() => setAccountDrawerOpen(false)}
+/>
 
         {/* Main area */}
         <div className="flex min-w-0 flex-1 flex-col">
@@ -274,8 +288,10 @@ const AppLayout = () => {
               {/* PROFILE */}
               {/* ================================================= */}
 
-              <NavLink
-                to="/profile"
+              <button
+                type="button"
+                aria-label="Open account drawer"
+                onClick={() => setAccountDrawerOpen(true)}
                 className={`
                   group
                   flex
@@ -382,7 +398,7 @@ const AppLayout = () => {
 
                 </div>
 
-              </NavLink>
+              </button>
 
             </div>
 

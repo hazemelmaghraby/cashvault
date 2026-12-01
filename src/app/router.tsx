@@ -13,6 +13,8 @@ import Drafts from "../features/Drafts/Drafts";
 
 import RegisterPage from "../features/Auth/Register";
 import LoginPage from "../features/Auth/Login";
+import NotFound from "../components/constants/NotFound";
+import AdminDashboard from "../features/Admin/Dashboard/AdminDashboard";
 
 import ReceiptPage from "../features/Transactions/pages/TransactionReceiptPage";
 import LandingPage from "../features/LandingPage";
@@ -38,6 +40,10 @@ const router = createBrowserRouter([
   {
     path: ROUTES.register,
     element: <RegisterPage />,
+  },
+  {
+    path: ROUTES.notFound,
+    element: <NotFound />,
   },
 
   // =========================================================
@@ -98,6 +104,10 @@ const router = createBrowserRouter([
         path: ROUTES.invitationCodeGenerator,
         element: <InvitationCodeGenerator />,
       },
+      {
+        path: ROUTES.adminDashboard,
+        element: <AdminDashboard />,
+      }
     ],
   },
 ]);

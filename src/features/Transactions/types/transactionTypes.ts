@@ -27,6 +27,18 @@ export interface Transaction {
 
     currency: string;
     status: "completed" | "pending" | "cancelled";
+
+     groupId?: string;
+}
+
+export interface TransactionGroup {
+    id: string;
+    name: string;
+    description?: string;
+    date: Date | string;
+    transactionIds: string[];
+    createdAt: Date | string;
+    updatedAt: Date | string;
 }
 
 export const TRANSACTION_TYPES = [

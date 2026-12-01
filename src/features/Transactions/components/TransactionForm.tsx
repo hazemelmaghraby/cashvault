@@ -20,6 +20,7 @@ type TransactionFormProps = {
     walletOptions: Option[];
     onSubmit: (transaction: Transaction) => void;
     selectedTransaction?: Transaction;
+    groupId?: string;
 };
 
 type TransactionFormData = {
@@ -37,6 +38,7 @@ const TransactionForm = ({
     walletOptions,
     onSubmit,
     selectedTransaction,
+    groupId,
 }: TransactionFormProps) => {
     const { categories } = useCategory();
     const { wallets } = useWallet();
@@ -337,6 +339,8 @@ const TransactionForm = ({
             status:
                 selectedTransaction?.status ||
                 "completed",
+                 // Group support
+    groupId: groupId ?? selectedTransaction?.groupId,
         };
 
         onSubmit(transaction);

@@ -48,6 +48,7 @@ const DashboardPage = () => {
     profile?.currency ?? "EGP"
   );
 
+
   const recentTransactions = [...transactions]
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 5);
@@ -208,6 +209,18 @@ const DashboardPage = () => {
           Here's what's happening with your finances.
         </p>
       </div>
+
+      {profile?.role === "admin" || profile?.role === "owner" ? (
+        <div data-animate className="flex items-center">
+          <Link
+            to="/admin"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
+          >
+            <span aria-hidden="true">⚙</span>
+            Open Admin Dashboard
+          </Link>
+        </div>
+      ) : null}
 
       {/* Summary Cards */}
       <div data-animate
@@ -605,7 +618,7 @@ const DashboardPage = () => {
                     </p>
 
                   </div>
-                  <p className="shrink-0 text-lg font-bold text-[var(--text-primary)]">
+                  <p className="shrink-0 text-lg font-bold text-purple-400">
                     {new Intl.NumberFormat(undefined, {
                       style: "currency",
                       currency: wallet.currency,
