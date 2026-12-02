@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   UserRound,
@@ -13,6 +13,8 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { usePermissions } from "../../hooks/usePermissions";
 import { ROUTES } from "../../utils/Routes";
+import Modal from "../ui/Modal";
+import SignOutModal from "./components/SignOutModal";
 
 type AccountDrawerProps = {
   open: boolean;
@@ -20,9 +22,11 @@ type AccountDrawerProps = {
 };
 
 const AccountDrawer = ({ open, onClose }: AccountDrawerProps) => {
-  const { profile, user, logout } = useAuth();
+  const { profile, user } = useAuth();
   const { can } = usePermissions();
   const navigate = useNavigate();
+
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -78,11 +82,6 @@ const AccountDrawer = ({ open, onClose }: AccountDrawerProps) => {
   const goTo = (path: string) => {
     onClose();
     navigate(path);
-  };
-
-  const handleLogout = async () => {
-    onClose();
-    await logout();
   };
 
   return (
@@ -234,7 +233,10 @@ const AccountDrawer = ({ open, onClose }: AccountDrawerProps) => {
           <button
             type="button"
             tabIndex={open ? 0 : -1}
-            onClick={handleLogout}
+            onClick={() => {
+              onClose();
+              setLogoutModalOpen(true);
+            }}
             className="flex w-full items-center gap-3 rounded-xl p-3 text-sm font-medium text-red-400 transition hover:bg-red-500/10 active:scale-[0.98]"
           >
             <LogOut size={18} />
@@ -242,6 +244,20 @@ const AccountDrawer = ({ open, onClose }: AccountDrawerProps) => {
           </button>
         </div>
       </aside>
+
+      <Modal
+        isOpen={logoutModalOpen}
+        onClose={() => setLogoutModalOpen(false)}
+        title="Confirm Sign Out"
+      >
+        <SignOutModal
+          onClose={() => setLogoutModalOpen(false)}
+          onSignedOut={() => {
+            setLogoutModalOpen(false);
+            onClose();
+          }}
+        />
+      </Modal>
     </>
   );
 };

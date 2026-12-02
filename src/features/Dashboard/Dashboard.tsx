@@ -25,6 +25,7 @@ import { useAuth } from "../../context/AuthContext";
 import {
   useCurrencyTotals,
 } from "../../hooks/useCurrencyTotals";
+import { ROUTES } from "../../utils/Routes";
 
 
 const DashboardPage = () => {
@@ -213,7 +214,7 @@ const DashboardPage = () => {
       {profile?.role === "admin" || profile?.role === "owner" ? (
         <div data-animate className="flex items-center">
           <Link
-            to="/admin"
+            to={ROUTES.adminDashboard}
             className="inline-flex items-center gap-2 rounded-xl border border-[var(--accent)] bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2"
           >
             <span aria-hidden="true">⚙</span>
@@ -351,7 +352,7 @@ const DashboardPage = () => {
           </div>
 
           <Link
-            to="/transactions"
+            to={ROUTES.transactions}
             className="
               shrink-0
               rounded-lg

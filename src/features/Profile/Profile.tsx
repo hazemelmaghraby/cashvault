@@ -581,7 +581,7 @@ const ProfilePage = () => {
                                 </p>
 
                                 <p className="mt-1 text-xs text-[var(--text-muted)]">
-                                    Managed by Firebase Authentication
+                                    Email cannot be changed from your profile.
                                 </p>
 
                             </div>
@@ -776,7 +776,7 @@ const ProfilePage = () => {
                             </p>
 
                             <p className="mt-2 text-sm font-medium text-[var(--text-primary)]">
-                                Firebase Authentication
+                                Verified
                             </p>
 
                         </div>

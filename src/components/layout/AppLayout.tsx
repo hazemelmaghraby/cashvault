@@ -3,7 +3,6 @@ import { navigation } from "../../utils/navigation";
 import { useAuth } from "../../context/AuthContext";
 import PleaseSignInPage from "../constants/PleaseSignInPage";
 import Loading from "../Loading";
-import Button from "../ui/Button";
 import { useWidgetSync } from "../../hooks/useWidgetSync";
 import UninvitedPage  from "../constants/UninvitedPage";
 import { Outlet, NavLink, useLocation } from "react-router-dom";
@@ -94,7 +93,7 @@ useEffect(() => {
     setAccountDrawerOpen(false);
 }, [location.pathname]);
 
-  const { profile, user, loading, logout } = useAuth();
+  const { profile, user, loading } = useAuth();
 
   const currentPage =
     navigation.find(
@@ -249,7 +248,7 @@ useEffect(() => {
               {/* NOTIFICATIONS */}
               {/* ================================================= */}
 
-              <Button
+              {/* <Button
                 type="button"
                 aria-label="Notifications"
                 className="
@@ -282,7 +281,7 @@ useEffect(() => {
                   Sign Out
                 </span>
 
-              </Button>
+              </Button> */}
 
               {/* ================================================= */}
               {/* PROFILE */}

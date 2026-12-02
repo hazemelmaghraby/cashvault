@@ -278,8 +278,8 @@ export default function AdminDashboard() {
     ];
 
     return (
-        <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
-            <main className="mx-auto max-w-[1500px] space-y-10 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+        <div className="min-h-screen bg-transparent text-[var(--text-primary)]">
+            <main className="mx-auto max-w-[1500px] space-y-10 py-2">
 
                 {/* Header */}
                 <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
