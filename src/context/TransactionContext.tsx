@@ -170,14 +170,18 @@ export const TransactionProvider = ({
         const unsubscribe = onSnapshot(
             groupsRef,
             (snapshot) => {
-                const groupData: TransactionGroup[] =
-                    snapshot.docs.map((document) => ({
-                        id: document.id,
-                        ...(document.data() as Omit<
-                            TransactionGroup,
-                            "id"
-                        >),
-                    }));
+const groupData: TransactionGroup[] = snapshot.docs.map((document) => {
+    const data = document.data();
+
+    return {
+        id: document.id,
+        ...data,
+        date:
+            typeof data.date?.toDate === "function"
+                ? data.date.toDate()
+                : data.date,
+    } as TransactionGroup;
+});
 
                 setGroups(
                     groupData.sort(
@@ -231,7 +235,7 @@ export const TransactionProvider = ({
             crypto.randomUUID()
         );
 
-        const now = new Date().toISOString();
+        const now = new Date()
 
         await setDoc(groupRef, {
             name: cleanName,
