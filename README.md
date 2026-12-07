@@ -1,257 +1,221 @@
 # 💰 CashVault
 
-> A modern personal finance management application built to help users track, organize, and understand their financial activity through wallets, transactions, categories, dashboards, and reports.
+> A modern, multi-platform personal finance application built to help users track, organize, and understand their money.
 
 ![CashVault](https://img.shields.io/badge/CashVault-Personal%20Finance-amber)
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react\&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript\&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-Latest-646CFF?logo=vite\&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-Latest-06B6D4?logo=tailwindcss\&logoColor=white)
-![Firebase](https://img.shields.io/badge/Firebase-Firestore-FFCA28?logo=firebase\&logoColor=black)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript)
+![Vite](https://img.shields.io/badge/Vite-Latest-646CFF?logo=vite)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-Latest-06B6D4?logo=tailwindcss)
+![Firebase](https://img.shields.io/badge/Firebase-Firestore-FFCA28?logo=firebase&logoColor=black)
+![Release](https://img.shields.io/badge/Release-Closed%20Beta-orange)
+
+**CashVault is currently in a closed beta. Registration is invitation-only.**
 
 ---
 
 ## 📌 Overview
 
-**CashVault** is a full-stack personal finance management application designed around a simple idea:
+CashVault is a personal finance management application designed around a simple idea:
 
 > **Give users a clear, structured, and reliable view of their money.**
 
-The application allows users to manage their financial wallets, record income and expenses, perform wallet-to-wallet transfers, organize transactions using categories, and monitor their financial activity through a centralized dashboard.
+It provides a centralized place to manage financial wallets, record income and expenses, transfer money between wallets, organize transactions, and review financial activity through dashboards and reports.
 
-The project focuses heavily on:
+CashVault has grown beyond a browser-based application. It is being developed for multiple platforms while maintaining a shared application foundation:
 
-* Clean and responsive UI
-* Reusable React components
-* Strong data relationships
-* Financial consistency
-* Authentication and user-specific data
-* Clear transaction history
-* Extensible architecture
-* Modern fintech-inspired visual design
+- **Web** — access CashVault through a browser.
+- **Android** — an Android application powered by Capacitor.
+- **Windows** — a desktop application distributed through a Windows installer (`Setup.exe`), built with Electron.
 
-CashVault uses a **dark, elegant black-and-gold visual identity** with subtle glassmorphism, gradients, responsive layouts, and carefully structured information hierarchy.
+The project focuses on clean and responsive interfaces, reusable React components, consistent financial operations, user-specific data, and an extensible application architecture.
+
+CashVault uses a dark, elegant black-and-gold visual identity, with subtle gradients, glass-like surfaces, and a structured information hierarchy.
 
 ---
 
-# ✨ Features
+## ✨ Features
 
-## 🔐 Authentication
+### 🔐 Authentication & Access
 
-CashVault uses Firebase Authentication to provide secure user authentication.
+CashVault uses Firebase Authentication to manage user authentication and protected access.
 
 Users can:
 
-* Sign in to their account
-* Access their personal finance data
-* Have their data associated with their authenticated account
-* Access protected application routes
-* Be shown appropriate authentication states when not signed in
+- Sign in to their account.
+- Access financial data associated with their account.
+- Use protected application routes.
+- Receive appropriate authentication and authorization states.
 
-Protected areas of the application prevent unauthenticated users from accessing personal financial information.
+CashVault is currently operating as an **invitation-only closed beta**. New users cannot freely register without a valid invitation.
 
----
+### 🎟️ Invitation-Only Closed Beta
 
-# 💳 Wallet Management
+Access to the current beta release is controlled through an invitation system.
+
+The invitation workflow includes:
+
+- Invitation code generation and management.
+- Invitation code redemption.
+- Controlled registration through valid invitations.
+- Permission-based invitation management.
+- Administrative controls for managing invitations.
+
+The application uses role-aware permissions to restrict administrative actions. Invitation management is available only to authorized roles.
+
+The closed beta model allows CashVault to be tested with a controlled group of users before any wider release.
+
+### 💳 Wallet Management
 
 Wallets represent the different places where a user's money is stored.
 
 Examples include:
 
-* Cash
-* Bank accounts
-* Debit cards
-* Savings accounts
-* Other financial accounts
+- Cash.
+- Bank accounts.
+- Debit cards.
+- Savings accounts.
+- Other financial accounts.
 
-### Wallet functionality
+Wallet functionality includes:
 
-CashVault supports:
-
-* Creating wallets
-* Reading wallet information
-* Updating wallet information
-* Deleting wallets
-* Wallet validation
-* Confirmation before destructive operations
-* Persistent wallet data
-* Automatic balance management
-* Reusable wallet state through custom hooks/context
+- Creating wallets.
+- Viewing wallet information.
+- Updating wallet information.
+- Deleting wallets.
+- Input validation.
+- Confirmation before destructive operations.
+- Persistent wallet data.
+- Automatic balance management.
 
 Each wallet maintains its own balance and can be associated with multiple transactions.
 
----
+### 💸 Transaction Management
 
-# 💸 Transaction Management
+Transactions are at the center of CashVault. The application supports three primary transaction types.
 
-Transactions are one of the core features of CashVault.
-
-The application supports three primary transaction types:
-
-### Income
+#### Income
 
 Money entering a wallet.
-
-Example:
 
 ```text
 Salary → Bank Account
 ```
 
-### Expense
+#### Expense
 
 Money leaving a wallet.
-
-Example:
 
 ```text
 Bank Account → Food
 ```
 
-### Transfer
+#### Transfer
 
 Money moving between two wallets.
-
-Example:
 
 ```text
 Checking Account → Savings Account
 ```
 
-Transfers are treated differently from income and expenses because they move money between internal wallets rather than representing an external gain or loss.
+Transfers are handled differently from income and expenses because they move money between the user's own wallets rather than representing an external gain or loss.
 
----
+A transaction can include information such as:
 
-## Transaction Information
+- Transaction ID.
+- Title and description.
+- Transaction type.
+- Amount and currency.
+- Category.
+- Source wallet and destination wallet.
+- Transaction date.
+- Status.
+- Balance before and after the transaction.
+- Receipt information.
+- Creation and last-update timestamps.
 
-A transaction can contain information such as:
+### 🗂️ Grouped Transactions
 
-* Transaction ID
-* Title
-* Type
-* Amount
-* Currency
-* Description
-* Category
-* Wallet
-* Destination wallet
-* Transaction date
-* Status
-* Balance before
-* Balance after
-* Receipt
-* Creation timestamp
-* Last update timestamp
+CashVault supports grouped transactions to make transaction history easier to browse and understand.
 
-The transaction model is designed to support future financial auditing and reporting functionality.
+Instead of treating every transaction as an entirely separate item in the interface, related transaction activity can be presented in groups. This provides a more organized view of financial activity and makes larger transaction histories easier to navigate.
 
----
+### 📝 Drafts
 
-# 🔄 Wallet Balance Updates
+The Drafts feature gives users a place to keep unfinished transaction entries.
 
-CashVault automatically updates wallet balances when transactions are created.
+Users can save a transaction as a draft rather than completing it immediately, then return to it when they are ready. This provides flexibility when entering financial activity and helps prevent unfinished entries from being lost among completed transactions.
 
-For example:
+Drafts are distinct from completed financial transactions and are managed through the dedicated Drafts experience.
 
-```text
-Wallet Balance
-      ↓
-Transaction
-      ↓
-Balance Adjustment
-      ↓
-Updated Wallet Balance
-```
+### 🔄 Wallet Balance Updates
 
-### Income
+CashVault updates wallet balances when financial transactions are processed.
+
+#### Income
 
 ```text
 New Balance = Previous Balance + Amount
 ```
 
-### Expense
+#### Expense
 
 ```text
 New Balance = Previous Balance - Amount
 ```
 
-### Transfer
+#### Transfer
 
 ```text
-Source Wallet
-    ↓
-Amount deducted
-
-Destination Wallet
-    ↓
-Amount added
+Source Wallet      Destination Wallet
+      │                    │
+      ▼                    ▼
+ Amount deducted     Amount added
 ```
 
-Transfers therefore maintain consistency between the source and destination wallets.
+Transfers update both the source and destination wallet balances. Financial updates use Firestore transaction handling to help maintain consistency when related records are changed.
 
----
-
-# 🏷️ Categories
+### 🏷️ Categories
 
 Transactions can be organized using categories.
 
 Examples include:
 
-* Food
-* Transportation
-* Bills
-* Entertainment
-* Shopping
-* Salary
-* Other financial categories
+- Food.
+- Transportation.
+- Bills.
+- Entertainment.
+- Shopping.
+- Salary.
+- Other financial categories.
 
-Categories make it easier to:
+Categories help users filter transactions, understand spending patterns, and organize financial activity for reporting.
 
-* Filter transactions
-* Understand spending patterns
-* Generate reports
-* Group financial activity
-* Build future analytics functionality
-
-The category system is designed to remain extensible as the application grows.
-
----
-
-# 📊 Dashboard
+### 📊 Dashboard
 
 The dashboard provides a high-level overview of the user's financial activity.
 
-It is designed to answer questions such as:
+It includes:
 
-* How much money came in?
-* How much money was spent?
-* What is the current financial activity?
-* What are the most recent transactions?
-* How are income and expenses changing?
+- Financial totals.
+- Recent transactions.
+- Income and expense visualization.
+- Wallet information.
+- Financial activity summaries.
 
-The dashboard includes:
+Charts are implemented using Recharts.
 
-* Financial totals
-* Recent transactions
-* Income vs. expense visualization
-* Wallet information
-* Financial activity summaries
+### 🔎 Transaction Search, Filtering & Sorting
 
-Charts are implemented using **Recharts**.
+The Transactions page provides tools for finding and reviewing financial activity.
 
----
+Users can search transactions and filter them by:
 
-# 🔎 Transaction Search & Filtering
+- Wallet.
+- Category.
+- Transaction type.
 
-The Transactions page provides tools for quickly finding specific transactions.
-
-Users can search by transaction title and filter transactions by:
-
-* Wallet
-* Category
-* Transaction type
-
-Available transaction types include:
+Supported transaction types include:
 
 ```text
 All Types
@@ -260,139 +224,99 @@ Expense
 Transfer
 ```
 
-Wallet and category filters dynamically use the user's existing wallets and categories.
+Transactions can also be sorted by:
+
+- Newest.
+- Oldest.
+- Highest amount.
+- Lowest amount.
+
+Wallet and category filters use the user's existing wallet and category data.
+
+### 🔍 Transaction Details
+
+Each transaction is represented by a compact transaction card. A **More Details** action opens a dedicated transaction details view.
+
+Depending on the transaction, the details view can display:
+
+- Transaction type.
+- Title and amount.
+- Category.
+- Wallet and destination wallet.
+- Currency and status.
+- Balance before and after.
+- Transaction date.
+- Description.
+- Transaction ID.
+- Creation and last-update timestamps.
+- Receipt information.
+
+Available actions include viewing an attached receipt, deleting the transaction, and closing the details view.
+
+### 🧾 Receipts
+
+Transactions can contain receipt information to associate supporting documentation with financial activity.
+
+When a receipt is attached, users can access it from the transaction details view.
+
+### 📑 Reports
+
+CashVault includes a reports section for reviewing financial activity across different periods.
+
+Supported reporting periods include:
+
+- Daily.
+- Weekly.
+- Monthly.
+- Custom periods, where available.
+
+The reporting experience includes financial summaries, category spending analysis, financial statistics, and export functionality.
+
+PDF reports and transaction export functionality are included.
 
 ---
 
-# ↕️ Transaction Sorting
+## 📦 Supported Platforms
 
-Transactions can be sorted using multiple methods:
+CashVault is being developed for web, mobile, and desktop environments.
 
-* Newest
-* Oldest
-* Highest Amount
-* Lowest Amount
+| Platform | Technology | Distribution |
+|---|---|---|
+| Web | React + Vite | Browser |
+| Android | Capacitor | Android application (`.apk`) |
+| Windows | Electron | Windows installer (`Setup.exe`) |
 
-This makes it easier to inspect large transaction histories.
+### 🌐 Web
 
----
+The web application provides the main CashVault experience through a browser, with a responsive layout for desktop, tablet, and mobile screens.
 
-# 🔍 Transaction Details
+### 📱 Android
 
-Each transaction is represented by a compact transaction card.
+The Android application is built from the web application using Capacitor.
 
-Instead of displaying every piece of information directly on the card, the card provides a:
+Capacitor provides the native Android project while allowing CashVault to reuse its existing React application and core functionality.
 
-> **More Details**
+### 🖥️ Windows
 
-button.
+The Windows desktop application is packaged with Electron.
 
-Selecting it opens a detailed transaction modal.
-
-The modal provides a complete view of the transaction, including:
-
-### Transaction information
-
-* Transaction type
-* Title
-* Amount
-* Category
-* Wallet
-* Destination wallet
-* Currency
-* Status
-* Balance before
-* Balance after
-* Transaction date
-
-### Description
-
-If a transaction contains a description, it is displayed in a dedicated section.
-
-### System information
-
-The modal also exposes:
-
-* Transaction ID
-* Created timestamp
-* Last updated timestamp
-
-### Receipt
-
-If a receipt is attached, the user can access it directly from the transaction details modal.
-
-### Actions
-
-Destructive and secondary actions are kept inside the details view:
-
-* View Receipt
-* Delete Transaction
-* Close
-
-This keeps the transaction list clean while still making complete transaction information available when needed.
+The application can be distributed as a Windows installer named `Setup.exe`, allowing beta users to install CashVault on their Windows computers.
 
 ---
 
-# 🧾 Receipts
+## 🎨 Design System
 
-Transactions can contain receipt information.
+CashVault follows a fintech-inspired visual language.
 
-Receipt functionality is designed to allow users to associate supporting documentation with their financial transactions.
+The visual direction combines:
 
-The transaction details view indicates whether a receipt is attached.
+- Dark surfaces.
+- Gold and amber accents.
+- Subtle gradients.
+- Glass-like surfaces.
+- Clear typography and information hierarchy.
 
-When a receipt exists, users can select:
-
-```text
-View Receipt
-```
-
-which routes to the corresponding receipt view.
-
----
-
-# 📑 Periodic Reports
-
-CashVault includes a dedicated reports section designed for financial analysis over time.
-
-The Transactions page provides direct access to:
-
-```text
-Periodic Reports
-```
-
-The reporting system is intended to provide financial summaries across selected periods such as:
-
-* Daily
-* Weekly
-* Monthly
-* Custom periods
-
-Reports are designed to build upon the existing transaction data model.
-
----
-
-# 🎨 Design System
-
-CashVault follows a dedicated fintech-inspired visual language.
-
-## Color Direction
-
-The primary visual identity is based around:
-
-```text
-Black / Dark surfaces
-        +
-Gold / Amber accent
-        +
-Subtle gradients
-        +
-Glass-like surfaces
-```
-
-CSS variables are used throughout the application to maintain visual consistency.
-
-Examples include:
+CSS variables are used to maintain consistent styling across the application. Examples include:
 
 ```css
 --background
@@ -409,68 +333,33 @@ Examples include:
 --expense
 ```
 
-This allows the application theme to be changed without manually modifying every component.
+Using theme variables makes it possible to adjust the application's visual identity without manually changing every component.
 
 ---
 
-# 📱 Responsive Design
+## 📱 Responsive Design
 
-CashVault is designed to work across:
+The interface adapts to different screen sizes.
 
-* Desktop
-* Laptop
-* Tablet
-* Mobile
+### Desktop and tablet
 
-The layout adapts based on screen size.
+The layout uses:
 
-### Desktop / Tablet
-
-The application uses:
-
-* Sidebar navigation
-* Top navigation bar
-* Expanded content area
+- Sidebar navigation.
+- Top navigation bar.
+- Expanded content area.
 
 ### Mobile
 
-The desktop sidebar is replaced by a:
-
-> Mobile bottom navigation
-
-This keeps the primary navigation accessible without consuming valuable screen space.
+The desktop sidebar is replaced by a mobile bottom navigation, keeping the main sections accessible while preserving screen space.
 
 ---
 
-# 🧭 Application Layout
+## 👤 User Profiles & Roles
 
-The main application layout is responsible for:
+CashVault includes user profiles and role-aware interface styling.
 
-* Authentication state
-* Global navigation
-* Sidebar
-* Topbar
-* Current page information
-* User profile information
-* Role styling
-* Responsive navigation
-* Page rendering through React Router
-
-The layout uses React Router's:
-
-```tsx
-<Outlet />
-```
-
-to render nested application pages.
-
----
-
-# 👤 User Profiles & Roles
-
-CashVault's interface supports role-aware styling.
-
-The current role styling system supports:
+The documented role system includes:
 
 ```text
 User
@@ -480,23 +369,17 @@ Administrator
 Owner
 ```
 
-Each role can have its own:
+Roles can have distinct labels and visual treatments, including avatar styling, accent colors, and navigation states.
 
-* Label
-* Avatar styling
-* Accent color
-* Active navigation styling
-* Background glow
-
-This architecture leaves room for future role-based permissions and administrative functionality.
+Role-aware permissions are also used for restricted administrative functionality, including invitation management.
 
 ---
 
-# 🏗️ Architecture
+## 🏗️ Architecture
 
-CashVault follows a feature-oriented React architecture.
+CashVault follows a feature-oriented React architecture. The application separates interface components, feature logic, data models, context providers, hooks, utilities, and routing.
 
-A simplified structure looks like:
+A simplified source structure looks like this:
 
 ```text
 src/
@@ -512,6 +395,7 @@ src/
 │
 ├── features/
 │   ├── Dashboard/
+│   ├── Drafts/
 │   ├── LandingPage/
 │   ├── Transactions/
 │   ├── Wallets/
@@ -525,59 +409,25 @@ src/
 └── main.tsx
 ```
 
-The application separates:
+The exact project structure may evolve as new features are introduced.
 
-* UI components
-* Feature-specific logic
-* Data models
-* Context providers
-* Custom hooks
-* Utility functions
-* Application routing
+### Reusable Components
 
-This makes individual features easier to develop and maintain.
-
----
-
-# 🧩 Reusable Components
-
-CashVault uses reusable UI components instead of repeatedly implementing UI elements.
+CashVault uses reusable UI components to reduce duplication and keep the interface consistent.
 
 Examples include:
 
-```text
-Button
-Card
-Input
-Select
-Modal
-Loading
-Sidebar
-```
+- Buttons.
+- Cards.
+- Inputs.
+- Select controls.
+- Modals.
+- Loading states.
+- Navigation components.
 
-For example:
+### Custom Hooks & Context
 
-```tsx
-<Button>
-  Add Transaction
-</Button>
-```
-
-rather than recreating button styling throughout the application.
-
-This provides:
-
-* Consistent UI
-* Less duplicated code
-* Easier maintenance
-* Faster feature development
-* Centralized styling
-
----
-
-# 🪝 Custom Hooks
-
-Application-specific logic is separated into reusable hooks.
+Application logic is separated into reusable hooks and context providers.
 
 Examples include:
 
@@ -588,56 +438,31 @@ useCategory()
 useAuth()
 ```
 
-These hooks allow components to access application state without needing to understand the underlying implementation.
-
-For example:
-
-```tsx
-const { wallets } = useWallet();
-```
-
-or:
-
-```tsx
-const {
-  transactions,
-  addTransaction,
-  transferMoney,
-  removeTransaction,
-} = useTransaction();
-```
-
-This keeps feature components focused primarily on presentation and user interaction.
+These provide components with access to application state and actions without requiring each component to manage the underlying data implementation.
 
 ---
 
-# 🔥 Firebase
+## 🔥 Backend & Infrastructure
 
-Firebase is used as the backend infrastructure for CashVault.
+Firebase provides the backend infrastructure used by CashVault.
 
-The application uses Firebase functionality for:
+The application uses:
 
-* Authentication
-* Firestore database
-* Persistent application data
-* User-specific financial information
+| Firebase Service | Purpose |
+|---|---|
+| Firebase Authentication | User authentication |
+| Cloud Firestore | Persistent application data |
+| Firestore Security Rules | Database authorization |
 
-Firestore provides the persistent storage layer for application entities such as:
-
-```text
-Users
-Wallets
-Transactions
-Categories
-```
+Firestore stores application data such as users, wallets, transactions, categories, and other feature-related records.
 
 ---
 
-# 🗄️ Data Model
+## 🗄️ Data Model
 
 The transaction model is structured around relationships between financial entities.
 
-A simplified transaction structure is:
+A simplified transaction interface is:
 
 ```ts
 interface Transaction {
@@ -667,114 +492,87 @@ interface Transaction {
 User
  │
  ├── Wallets
- │     │
- │     └── Transactions
+ │    └── Transactions
  │
  ├── Categories
  │
  └── Financial activity
 ```
 
-Transfers additionally connect two wallets:
-
-```text
-Source Wallet
-      │
-      │ Transaction
-      ↓
-Destination Wallet
-```
+Transfers additionally connect a source wallet with a destination wallet.
 
 ---
 
-# 🔐 Data Security
+## 🔐 Security
 
-Because CashVault handles financial information, data isolation is an important part of the architecture.
+Because CashVault handles financial information, data isolation and authorization are important parts of the architecture.
 
-Firebase Authentication identifies the current user, while Firestore security rules are intended to ensure users can only access the data they are authorized to access.
+Firebase Authentication identifies the current user. Firestore Security Rules are responsible for enforcing which data users can access and which operations they are permitted to perform.
 
-The application should never rely solely on frontend checks for security.
-
-Frontend checks such as:
-
-```tsx
-if (!user) {
-  return <PleaseSignInPage />;
-}
-```
-
-are primarily for user experience.
-
-Actual authorization must be enforced by backend/database security rules.
+Frontend checks improve the user experience, but they must not be treated as the only security layer. Actual authorization must be enforced through backend/database security rules.
 
 ---
 
-# ⚙️ Tech Stack
+## ⚙️ Technology Stack
 
-## Frontend
+### Frontend
 
-| Technology      | Purpose                   |
-| --------------- | ------------------------- |
-| React           | UI framework              |
-| TypeScript      | Type safety               |
-| Vite            | Development/build tooling |
-| Tailwind CSS    | Styling                   |
-| React Router    | Routing                   |
-| Recharts        | Financial charts          |
-| GSAP            | Page/list animations      |
-| Framer Motion   | UI animation              |
-| React Hook Form | Form handling             |
+| Technology | Purpose |
+|---|---|
+| React 19 | UI framework |
+| TypeScript | Type safety |
+| Vite | Development and build tooling |
+| Tailwind CSS | Styling |
+| React Router | Application routing |
+| Recharts | Financial charts |
+| GSAP | Page and list animations |
+| Framer Motion | UI animation |
+| React Hook Form | Form handling |
 
-## Backend / Infrastructure
+### Backend and infrastructure
 
-| Technology              | Purpose             |
-| ----------------------- | ------------------- |
-| Firebase Authentication | User authentication |
-| Firebase Firestore      | Database            |
-| Firebase Security Rules | Data authorization  |
+| Technology | Purpose |
+|---|---|
+| Firebase Authentication | Authentication |
+| Firebase Firestore | Database |
+| Firebase Security Rules | Data authorization |
+
+### Platform integration
+
+| Technology | Purpose |
+|---|---|
+| Capacitor | Android application |
+| Electron | Windows desktop application |
 
 ---
 
-# 📦 Installation
+## 📦 Installation & Development
 
-## 1. Clone the repository
+The following instructions are for developers setting up the project locally. They are separate from installing the packaged Android or Windows applications.
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/cashvault.git
-```
-
-Enter the project:
-
-```bash
 cd cashvault
 ```
 
----
-
-## 2. Install dependencies
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
----
-
-## 3. Configure Firebase
+### 3. Configure Firebase
 
 Create a Firebase project and enable:
 
-* Firebase Authentication
-* Cloud Firestore
+- Firebase Authentication.
+- Cloud Firestore.
 
 Create a Firebase web application and obtain its configuration values.
 
-Create a local environment file:
-
-```text
-.env
-```
-
-Add the required Firebase variables:
+Create a local `.env` file in the project root:
 
 ```env
 VITE_FIREBASE_API_KEY=your_api_key
@@ -785,13 +583,9 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
 VITE_FIREBASE_APP_ID=your_app_id
 ```
 
-> Never commit your `.env` file or private credentials to GitHub.
+Do not commit your `.env` file or private credentials to GitHub.
 
----
-
-# 🚀 Running the Project
-
-Start the development server:
+### 4. Run the development server
 
 ```bash
 npm run dev
@@ -803,11 +597,7 @@ Vite will provide a local development URL, typically:
 http://localhost:5173
 ```
 
----
-
-# 🏭 Production Build
-
-Create a production build:
+### 5. Create a production build
 
 ```bash
 npm run build
@@ -821,11 +611,37 @@ npm run preview
 
 ---
 
-# 🧪 Development Philosophy
+## 📱 Platform Builds
 
-CashVault is being developed with a focus on maintainability rather than simply making features work.
+### Android
 
-The project emphasizes:
+CashVault uses Capacitor to integrate the web application with an Android project.
+
+After configuring the Android project and building the web application, synchronize the web assets and native project:
+
+```bash
+npx cap sync android
+```
+
+Open the Android project in Android Studio to build or generate an APK.
+
+### Windows
+
+The Windows desktop application uses Electron to package CashVault as a desktop application.
+
+The Windows release is distributed through an installer:
+
+```text
+Setup.exe
+```
+
+The exact packaging commands depend on the Electron build configuration in the project.
+
+---
+
+## 🧪 Development Philosophy
+
+CashVault is developed with a focus on maintainability and consistency rather than simply making individual features work.
 
 ### Separation of concerns
 
@@ -837,15 +653,15 @@ Common UI and application logic should be reusable.
 
 ### Type safety
 
-TypeScript is used to reduce runtime errors and make application models explicit.
+TypeScript helps make application models explicit and reduces avoidable runtime errors.
 
-### Consistency
+### Financial consistency
 
-Financial operations should produce predictable results.
+Financial operations should produce predictable results, especially when multiple wallet balances are affected.
 
 ### Responsive design
 
-Features should remain usable across screen sizes.
+Features should remain usable across supported screen sizes and platforms.
 
 ### Extensibility
 
@@ -853,162 +669,137 @@ The architecture should allow new financial features to be added without rewriti
 
 ---
 
-# 📈 Current Development Status
+## 📈 Development Status
 
-CashVault is actively being developed.
+CashVault is actively being developed and is currently in an invitation-only closed beta.
 
-## Foundation
+### Foundation
 
-* [x] Project setup
-* [x] Routing
-* [x] Reusable UI components
-* [x] Theme/layout system
-* [x] Feature-oriented folder structure
+- [x] Project setup.
+- [x] Routing.
+- [x] Reusable UI components.
+- [x] Theme and layout system.
+- [x] Feature-oriented folder structure.
 
-## Wallets
+### Authentication & Access
 
-* [x] Wallet CRUD
-* [x] Wallet validation
-* [x] Delete confirmation
-* [x] Persistent wallet storage
-* [x] Wallet state management
-* [x] Balance management
+- [x] Firebase Authentication.
+- [x] Protected routes.
+- [x] Role-aware access.
+- [x] Invitation code generation and management.
+- [x] Invitation code redemption.
+- [x] Invitation-only beta access.
 
-## Transactions
+### Wallets
 
-* [x] Transaction data model
-* [x] Transaction creation
-* [x] Transaction reading
-* [x] Wallet selection
-* [x] Category selection
-* [x] Income transactions
-* [x] Expense transactions
-* [x] Transfer transactions
-* [x] Automatic wallet balance updates
-* [x] Persistent transaction data
-* [x] Transaction search
-* [x] Transaction filtering
-* [x] Transaction sorting
-* [x] Transaction details modal
-* [x] Receipt access
-* [x] Transaction deletion
+- [x] Wallet creation, reading, updating, and deletion.
+- [x] Wallet validation.
+- [x] Delete confirmation.
+- [x] Persistent wallet storage.
+- [x] Wallet state management.
+- [x] Balance management.
 
-## Dashboard
+### Transactions
 
-* [x] Financial totals
-* [x] Recent transactions
-* [x] Income/expense visualization
-* [x] Wallet information
+- [x] Transaction data model.
+- [x] Income transactions.
+- [x] Expense transactions.
+- [x] Wallet-to-wallet transfers.
+- [x] Automatic wallet balance updates.
+- [x] Persistent transaction data.
+- [x] Transaction search.
+- [x] Transaction filtering.
+- [x] Transaction sorting.
+- [x] Transaction details.
+- [x] Receipt access.
+- [x] Transaction deletion.
+- [x] Grouped transactions.
+- [x] Drafts feature.
 
-## Reports
+### Dashboard & Reports
 
-* [x] Reports section
-* [x] Advanced reporting
-* [ ] More detailed financial analytics
-* [x] Export functionality
+- [x] Financial totals.
+- [x] Recent transactions.
+- [x] Income and expense visualization.
+- [x] Wallet information.
+- [x] Reports section.
+- [x] Daily, weekly, and monthly reports.
+- [x] Category spending analysis.
+- [x] Financial statistics.
+- [x] PDF reports.
+- [x] Transaction export.
 
----
+### Platform Support
 
-# 🗺️ Roadmap
-
-Future development may include:
-
-## Financial Management
-
-* [ ] Budget management
-* [ ] Monthly budgets
-* [ ] Spending limits
-* [ ] Recurring transactions
-* [ ] Scheduled transactions
-* [ ] Advanced transaction editing
-* [ ] Transaction attachments
-
-## Reports & Analytics
-
-* [x] Daily reports
-* [x] Weekly reports
-* [x] Monthly reports
-* [ ] Custom date ranges
-* [x] Category spending analysis
-* [ ] Wallet performance
-* [ ] Income trends
-* [ ] Expense trends
-* [x] Financial statistics
-
-## Exporting
-
-* [ ] CSV export
-* [x] PDF reports
-* [x] Transaction export
-* [ ] Financial statement generation
-
-## Notifications
-
-* [ ] Budget alerts
-* [ ] Spending notifications
-* [ ] Transaction notifications
-* [ ] Financial reminders
-
-## Advanced Features
-
-* [ ] AI-powered financial insights
-* [ ] Financial recommendations
-* [ ] Advanced analytics
-* [ ] Multi-currency improvements
-* [ ] Arabic language support
-* [ ] Progressive Web App support
-* [ ] Improved offline capabilities
+- [x] Responsive web application.
+- [x] Android application using Capacitor.
+- [x] Windows desktop application using Electron.
+- [x] Windows installer (`Setup.exe`).
 
 ---
 
-# 🧠 Project Goals
+## 🗺️ Roadmap
 
-CashVault is not intended to be just a CRUD application.
+CashVault will continue evolving toward a more complete personal finance platform.
 
-The long-term goal is to build a complete personal finance platform where users can understand their financial behavior rather than simply record transactions.
+### Financial Management
 
-The project therefore aims to evolve from:
+- [ ] Budget management.
+- [ ] Monthly budgets.
+- [ ] Spending limits.
+- [ ] Recurring transactions.
+- [ ] Scheduled transactions.
+- [ ] Advanced transaction editing.
+- [ ] Transaction attachments.
 
-```text
-Record Money
-     ↓
-Organize Money
-     ↓
-Understand Money
-     ↓
-Analyze Money
-     ↓
-Improve Financial Decisions
-```
+### Reports & Analytics
+
+- [ ] More detailed financial analytics.
+- [ ] Custom date ranges.
+- [ ] Wallet performance.
+- [ ] Income trends.
+- [ ] Expense trends.
+
+### Exporting
+
+- [ ] CSV export.
+- [ ] Financial statement generation.
+
+### Notifications
+
+- [ ] Budget alerts.
+- [ ] Spending notifications.
+- [ ] Transaction notifications.
+- [ ] Financial reminders.
+
+### Advanced Features
+
+- [ ] AI-powered financial insights.
+- [ ] Financial recommendations.
+- [ ] Advanced analytics.
+- [ ] Multi-currency improvements.
+- [ ] Arabic language support.
+- [ ] Improved offline capabilities.
 
 ---
 
-
-# 🐛 Known Development Considerations
-
-CashVault deals with several types of data that require careful handling.
+## 🐛 Known Development Considerations
 
 ### Dates
 
-Transactions may contain JavaScript `Date` values, strings, or Firestore timestamps.
-
-The application therefore normalizes timestamp values when displaying them.
+Transactions may contain JavaScript `Date` values, strings, or Firestore timestamps. Timestamp values should be normalized before being displayed or used in date calculations.
 
 ### Financial precision
 
-Amounts should be handled carefully to avoid unexpected floating-point behavior.
-
-For financial calculations, future versions may benefit from integer-based minor units or a dedicated decimal library.
+Financial amounts require careful handling to avoid unexpected floating-point behavior. Future implementations may benefit from integer-based minor units or a dedicated decimal library.
 
 ### Firestore timestamps
 
-Firestore timestamps are not identical to native JavaScript `Date` objects.
-
-The application accounts for Firestore timestamp values when displaying transaction metadata.
+Firestore timestamps are not identical to native JavaScript `Date` objects and should be handled accordingly.
 
 ---
 
-# 🤝 Contributing
+## 🤝 Contributing
 
 Contributions are welcome.
 
@@ -1039,12 +830,12 @@ git push origin feature/my-feature
 
 ---
 
-# 📝 Commit Convention
+## 📝 Commit Convention
 
 A conventional commit style is recommended:
 
 ```text
-feat: add transaction filtering
+feat: add transaction grouping
 fix: correct wallet balance calculation
 refactor: simplify transaction hook
 style: improve transaction card
@@ -1054,55 +845,13 @@ chore: update dependencies
 
 ---
 
-# 📂 Suggested Project Structure
+## 📸 Screenshots
 
-```text
-cashvault/
-│
-├── public/
-│
-├── src/
-│   │
-│   ├── assets/
-│   │
-│   ├── components/
-│   │   ├── constants/
-│   │   ├── layout/
-│   │   └── ui/
-│   │
-│   ├── context/
-│   │
-│   ├── features/
-│   │   ├── Dashboard/
-│   │   ├── LandingPage/
-│   │   ├── Transactions/
-│   │   │   ├── components/
-│   │   │   ├── types/
-│   │   │   └── ...
-│   │   ├── Wallets/
-│   │   └── ...
-│   │
-│   ├── hooks/
-│   │
-│   ├── utils/
-│   │
-│   ├── App.tsx
-│   └── main.tsx
-│
-├── .env
-├── .gitignore
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-└── README.md
-```
+Add screenshots of the application here to showcase the web, Android, and Windows experiences.
 
 ---
 
-# 📸 Screenshots
-
----
-# 👨‍💻 Author
+## 👨‍💻 Author
 
 **Hazem Muhammed El-Maghraby**
 
@@ -1110,24 +859,24 @@ Computer Science student and frontend developer.
 
 CashVault is being developed as a practical fintech project focused on:
 
-* React development
-* TypeScript
-* Firebase
-* Financial data modeling
-* Responsive UI
-* State management
-* Modern frontend architecture
+- React development.
+- TypeScript.
+- Firebase.
+- Financial data modeling.
+- Responsive and multi-platform interfaces.
+- State management.
+- Modern frontend architecture.
 
 ---
 
-# ⭐ Support
+## ⭐ Support
 
-If you find the project interesting, consider giving the repository a ⭐ on GitHub.
+If you find CashVault interesting, consider giving the repository a ⭐ on GitHub.
 
-Feedback, issues, and contributions are welcome.
+Feedback, issues, and suggestions are welcome.
 
 ---
 
-## CashVault
+## 💰 CashVault
 
 **Secure. Organized. Yours.**
