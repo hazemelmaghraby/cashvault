@@ -8,7 +8,7 @@ import Loading from "../components/Loading";
 type DevicePlatform = "android" | "ios" | "windows" | "desktop";
 
 // Place both CashVault.apk and the Windows setup .exe inside the public/ folder.
-const APK_DOWNLOAD_URL = "/CashVault.apk";
+const APK_DOWNLOAD_URL = "/https://github.com/hazemelmaghraby/cashvault/releases/latest/download/CashVault.apk";
 const WINDOWS_DOWNLOAD_URL =
   "https://github.com/hazemelmaghraby/cashvault/releases/latest/download/CashVault.Setup.0.6.0.exe";
 
