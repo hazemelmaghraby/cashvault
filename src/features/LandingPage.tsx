@@ -1,4 +1,3 @@
-
 import { Link, Navigate } from "react-router-dom";
 import { useLayoutEffect, useRef, useState } from "react";
 import { animatePageIn } from "../utils/animations";
@@ -6,10 +5,12 @@ import Logo from "../assets/Logo.png";
 import { useAuth } from "../context/AuthContext";
 import Loading from "../components/Loading";
 
-type DevicePlatform = "android" | "ios" | "desktop";
+type DevicePlatform = "android" | "ios" | "windows" | "desktop";
 
-// Place CashVault.apk inside the public folder.
+// Place both CashVault.apk and the Windows setup .exe inside the public/ folder.
 const APK_DOWNLOAD_URL = "/CashVault.apk";
+const WINDOWS_DOWNLOAD_URL =
+  "https://github.com/hazemelmaghraby/cashvault/releases/latest/download/CashVault.Setup.0.6.0.exe";
 
 const detectPlatform = (): DevicePlatform => {
   if (typeof navigator === "undefined") return "desktop";
@@ -24,6 +25,10 @@ const detectPlatform = (): DevicePlatform => {
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
   ) {
     return "ios";
+  }
+
+  if (/Win/i.test(ua) || /Windows/i.test(navigator.platform)) {
+    return "windows";
   }
 
   return "desktop";
@@ -109,7 +114,8 @@ const LandingPage = () => {
   }
 
   const isAndroid = platform === "android";
-  const isMobile = platform !== "desktop";
+  const isWindows = platform === "windows";
+  const isMobile = platform === "android" || platform === "ios";
 
   return (
     <div
@@ -200,9 +206,11 @@ const LandingPage = () => {
 
                 {isAndroid
                   ? "CashVault for Android"
-                  : platform === "ios"
-                    ? "CashVault Mobile Experience"
-                    : "Your personal finance companion"}
+                  : isWindows
+                    ? "CashVault for Windows"
+                    : platform === "ios"
+                      ? "CashVault Mobile Experience"
+                      : "Your personal finance companion"}
               </div>
 
               {/* ANDROID HERO */}
@@ -234,6 +242,44 @@ const LandingPage = () => {
 
                     <p className="text-xs text-[var(--text-disabled)]">
                       Android APK · Install manually on your device
+                    </p>
+
+                    <Link
+                      to="/login"
+                      className="mt-2 text-sm text-[var(--text-muted)] underline decoration-[var(--border)] underline-offset-4 transition hover:text-[var(--text-primary)]"
+                    >
+                      Prefer using the web version?
+                    </Link>
+                  </div>
+                </>
+              ) : isWindows ? (
+                <>
+                  <h1 className="text-5xl font-bold leading-[1.08] tracking-[-0.05em] sm:text-7xl">
+                    Your finances.
+                    <br />
+                    <span className="text-[var(--accent)]">
+                      Built for your desktop.
+                    </span>
+                  </h1>
+
+                  <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-[var(--text-muted)] sm:text-lg">
+                    Meet CashVault for Windows. A dedicated desktop
+                    experience with native notifications, automatic
+                    updates, and fast access to all your wallets and reports.
+                  </p>
+
+                  <div className="mt-9 flex flex-col items-center gap-4">
+                    <a
+                      href={WINDOWS_DOWNLOAD_URL}
+                      download
+                      className="flex w-full max-w-sm items-center justify-center gap-3 rounded-xl bg-[var(--accent)] px-7 py-4 text-base font-bold text-white shadow-[0_12px_40px_rgba(139,92,246,0.2)] transition duration-200 hover:-translate-y-1 hover:bg-[var(--accent-hover)]"
+                    >
+                      <span className="text-xl">↓</span>
+                      Download for Windows
+                    </a>
+
+                    <p className="text-xs text-[var(--text-disabled)]">
+                      Windows x64 Installer · v0.6.0 · Auto-updates enabled
                     </p>
 
                     <Link
@@ -308,7 +354,7 @@ const LandingPage = () => {
                   </div>
 
                   <p className="mt-5 text-xs text-[var(--text-disabled)]">
-                    Also available as an Android application.
+                    Also available for Windows and Android.
                   </p>
                 </>
               )}
@@ -484,20 +530,30 @@ const LandingPage = () => {
               </div>
             )}
 
-            {/* ANDROID APP BENEFITS */}
-            {isAndroid && (
+            {/* ANDROID & WINDOWS APP BENEFITS */}
+            {(isAndroid || isWindows) && (
               <div
                 data-animate
                 className="mx-auto mt-16 grid max-w-2xl grid-cols-2 gap-3 text-left sm:grid-cols-3"
               >
-                {[
-                  ["◈", "All your wallets"],
-                  ["⇄", "Easy transfers"],
-                  ["▥", "Financial reports"],
-                  ["↗", "Track expenses"],
-                  ["▤", "Digital receipts"],
-                  ["◇", "Personal account"],
-                ].map(([icon, label]) => (
+                {(isWindows
+                  ? [
+                      ["◈", "All your wallets"],
+                      ["⇄", "Easy transfers"],
+                      ["▥", "Financial reports"],
+                      ["↻", "Auto-updates"],
+                      ["▤", "Native notifications"],
+                      ["◇", "Desktop experience"],
+                    ]
+                  : [
+                      ["◈", "All your wallets"],
+                      ["⇄", "Easy transfers"],
+                      ["▥", "Financial reports"],
+                      ["↗", "Track expenses"],
+                      ["▤", "Digital receipts"],
+                      ["◇", "Personal account"],
+                    ]
+                ).map(([icon, label]) => (
                   <div
                     key={label}
                     className="flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"
@@ -590,7 +646,7 @@ const LandingPage = () => {
               </p>
             </div>
 
-            <div className="mx-auto mt-12 grid max-w-3xl gap-4 sm:grid-cols-2">
+            <div className="mx-auto mt-12 grid max-w-5xl gap-4 sm:grid-cols-3">
               {/* WEB APP */}
               <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7">
                 <div className="flex items-center justify-between">
@@ -616,6 +672,34 @@ const LandingPage = () => {
                 >
                   Open CashVault <span>→</span>
                 </Link>
+              </div>
+
+              {/* WINDOWS APP */}
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7">
+                <div className="flex items-center justify-between">
+                  <span className="text-3xl">⊞</span>
+
+                  <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[10px] font-semibold text-[var(--accent)]">
+                    AVAILABLE
+                  </span>
+                </div>
+
+                <h3 className="mt-6 text-xl font-bold">
+                  Windows application
+                </h3>
+
+                <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">
+                  Download the Windows installer for a dedicated desktop
+                  app with auto-updates and native notifications.
+                </p>
+
+                <a
+                  href={WINDOWS_DOWNLOAD_URL}
+                  download
+                  className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent)] transition hover:gap-3"
+                >
+                  Download Setup.exe <span>↓</span>
+                </a>
               </div>
 
               {/* ANDROID APP */}
@@ -682,6 +766,14 @@ const LandingPage = () => {
                     className="mt-8 inline-flex rounded-xl bg-[var(--accent)] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[var(--accent-hover)]"
                   >
                     Download CashVault for Android ↓
+                  </a>
+                ) : isWindows ? (
+                  <a
+                    href={WINDOWS_DOWNLOAD_URL}
+                    download
+                    className="mt-8 inline-flex rounded-xl bg-[var(--accent)] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[var(--accent-hover)]"
+                  >
+                    Download CashVault for Windows ↓
                   </a>
                 ) : (
                   <Link

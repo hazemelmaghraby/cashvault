@@ -1,0 +1,8 @@
+version: 0.6.0
+files:
+  - url: CashVault-Setup-0.6.0.exe
+    sha512: rwc85uqdsILtTpWG6xU8PUsLxbXzrZQ+prdmza+SwPizrRMY0huuc5zOm/88IHxm5l4oEydYUVNkHCF8icRMPg==
+    size: 194764886
+path: CashVault-Setup-0.6.0.exe
+sha512: rwc85uqdsILtTpWG6xU8PUsLxbXzrZQ+prdmza+SwPizrRMY0huuc5zOm/88IHxm5l4oEydYUVNkHCF8icRMPg==
+releaseDate: '2026-12-18T16:16:33.113Z'

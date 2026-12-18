@@ -1,4 +1,3 @@
-
 const {
   app,
   BrowserWindow,
@@ -6,6 +5,7 @@ const {
   Notification,
   shell,
 } = require("electron");
+const { autoUpdater } = require("electron-updater");
 
 const path = require("node:path");
 
@@ -23,8 +23,10 @@ function createWindow() {
     minHeight: 650,
 
     title: "CashVault",
+    icon: path.join(__dirname, "icon.ico"), // put your icon at electron/icon.ico (or .png)
 
     backgroundColor: "#0b0b0b",
+    autoHideMenuBar: true,
 
     show: false,
 
@@ -36,6 +38,9 @@ function createWindow() {
       sandbox: true,
     },
   });
+
+  // Completely removes the File / Edit / View / Window bar (so Alt won't bring it back)
+  mainWindow.removeMenu();
 
   mainWindow.once("ready-to-show", () => {
     mainWindow.show();
@@ -65,6 +70,9 @@ function createWindow() {
 
 app.whenReady().then(() => {
   createWindow();
+  if (!isDev) {
+    autoUpdater.checkForUpdatesAndNotify();
+  }
 
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -88,6 +96,7 @@ ipcMain.handle("desktop:notify", (_, { title, body }) => {
   new Notification({
     title,
     body,
+    icon: path.join(__dirname, "icon.png"),
   }).show();
 
   return true;
