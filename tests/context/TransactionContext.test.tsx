@@ -19,15 +19,21 @@ const mocks = vi.hoisted(() => ({
     clearAllWalletsBalances: vi.fn(),
     clearTransactions: vi.fn(),
   },
+  unsubscribers: [] as ReturnType<typeof vi.fn>[],
   refs: {
-    transactions: () => "transactions-ref",
-    groups: () => "groups-ref",
+    transactions: (userId: string) => `transactions-ref:${userId}`,
+    groups: (userId: string) => `groups-ref:${userId}`,
   },
 }));
 
 vi.mock("firebase/firestore", () => ({ onSnapshot: mocks.onSnapshot }));
 vi.mock("../../src/context/AuthContext", () => ({ useAuth: () => ({ user: mocks.user }) }));
-vi.mock("../../src/context/Transactions/transactionHelpers", () => ({ userRefs: () => mocks.refs }));
+vi.mock("../../src/context/Transactions/transactionHelpers", () => ({
+  userRefs: (userId: string) => ({
+    transactions: () => mocks.refs.transactions(userId),
+    groups: () => mocks.refs.groups(userId),
+  }),
+}));
 vi.mock("../../src/context/Transactions/transactionService", () => mocks.transactionService);
 vi.mock("../../src/context/Transactions/transactionGroupService", () => mocks.groupService);
 vi.mock("../../src/context/Transactions/transactionClearService", () => mocks.adminService);
@@ -54,21 +60,37 @@ const transaction: Transaction = {
 beforeEach(() => {
   mocks.user = { uid: "u1" };
   mocks.onSnapshot.mockReset();
+  mocks.unsubscribers.length = 0;
   Object.values(mocks.transactionService).forEach((mock) => mock.mockReset());
   Object.values(mocks.groupService).forEach((mock) => mock.mockReset());
   Object.values(mocks.adminService).forEach((mock) => mock.mockReset());
   mocks.onSnapshot.mockImplementation((ref: string, callback: (snapshot: unknown) => void) => {
-    if (ref === "transactions-ref") {
-      callback({ docs: [{ id: "tx1", data: () => ({ title: "Income", type: "income" }) }] });
+    if (ref.startsWith("transactions-ref:")) {
+      const userId = ref.split(":")[1];
+      callback({
+        docs: [{
+          id: userId === "u1" ? "tx1" : "tx2",
+          data: () => ({ title: userId === "u1" ? "Income" : "New user income", type: "income" }),
+        }],
+      });
     } else {
+      const userId = ref.split(":")[1];
       callback({
         docs: [
-          { id: "g1", data: () => ({ name: "Older", date: new Date(2026, 0, 1) }) },
-          { id: "g2", data: () => ({ name: "Newer", date: { toDate: () => new Date(2026, 1, 1) } }) },
+          {
+            id: userId === "u1" ? "g1" : "g3",
+            data: () => ({ name: userId === "u1" ? "Older" : "New user's group", date: new Date(2026, 0, 1) }),
+          },
+          ...(userId === "u1" ? [{
+            id: "g2",
+            data: () => ({ name: "Newer", date: { toDate: () => new Date(2026, 1, 1) } }),
+          }] : []),
         ],
       });
     }
-    return vi.fn();
+    const unsubscribe = vi.fn();
+    mocks.unsubscribers.push(unsubscribe);
+    return unsubscribe;
   });
 });
 
@@ -91,8 +113,23 @@ describe("TransactionProvider state", () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.transactions).toEqual([]);
     expect(result.current.groups).toEqual([]);
-    expect(() => result.current.addTransaction(transaction)).toThrow("User is not authenticated");
-    expect(() => result.current.createTransactionGroup("Group")).toThrow("User is not authenticated");
+    const transfer: Transaction = {
+      ...transaction, type: "transfer", toWalletId: "w2",
+    };
+    const commands = [
+      () => result.current.createTransactionGroup("Group"),
+      () => result.current.addTransactionToGroup("tx1", "g1"),
+      () => result.current.deleteTransactionGroup("g1"),
+      () => result.current.addTransaction(transaction),
+      () => result.current.transferMoney(transfer),
+      () => result.current.editTransaction(transaction),
+      () => result.current.clearAllWalletsBalances(),
+      () => result.current.clearTransactions(),
+    ];
+    for (const command of commands) {
+      expect(command).toThrow("User is not authenticated");
+    }
+
     await act(async () => result.current.removeTransaction("tx1"));
     expect(mocks.onSnapshot).not.toHaveBeenCalled();
     expect(mocks.transactionService.removeTransaction).not.toHaveBeenCalled();
@@ -102,6 +139,7 @@ describe("TransactionProvider state", () => {
     const { result } = renderHook(() => useTransaction(), { wrapper });
 
     await act(async () => {
+      await result.current.createTransactionGroup("Monthly budget", "Recurring household costs", "2026-01-01");
       await result.current.addTransaction(transaction);
       await result.current.transferMoney({ ...transaction, id: "transfer", type: "transfer", toWalletId: "w2" });
       await result.current.editTransaction(transaction);
@@ -112,6 +150,9 @@ describe("TransactionProvider state", () => {
       await result.current.clearTransactions();
     });
 
+    expect(mocks.groupService.createTransactionGroup).toHaveBeenCalledWith(
+      "u1", "Monthly budget", "Recurring household costs", "2026-01-01",
+    );
     expect(mocks.transactionService.addTransaction).toHaveBeenCalledWith("u1", transaction);
     expect(mocks.transactionService.transferMoney).toHaveBeenCalledWith("u1", {
       ...transaction, id: "transfer", type: "transfer", toWalletId: "w2",
@@ -122,5 +163,44 @@ describe("TransactionProvider state", () => {
     expect(mocks.groupService.deleteTransactionGroup).toHaveBeenCalledWith("u1", "g1");
     expect(mocks.adminService.clearAllWalletsBalances).toHaveBeenCalledWith("u1");
     expect(mocks.adminService.clearTransactions).toHaveBeenCalledWith("u1");
+  });
+
+  it("reports Firestore subscription errors and ends the loading state", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mocks.onSnapshot.mockImplementation((_ref, _next, onError) => {
+      onError(new Error("subscription unavailable"));
+      return vi.fn();
+    });
+
+    const { result } = renderHook(() => useTransaction(), { wrapper });
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(consoleError).toHaveBeenCalledWith("Failed to load transactions:", expect.any(Error));
+    expect(consoleError).toHaveBeenCalledWith("Failed to load transaction groups:", expect.any(Error));
+  });
+
+  it("unsubscribes from both Firestore listeners when unmounted", async () => {
+    const { unmount } = renderHook(() => useTransaction(), { wrapper });
+    await waitFor(() => expect(mocks.unsubscribers).toHaveLength(2));
+
+    unmount();
+
+    expect(mocks.unsubscribers).toHaveLength(2);
+    expect(mocks.unsubscribers.every((unsubscribe) => unsubscribe.mock.calls.length === 1)).toBe(true);
+  });
+
+  it("re-subscribes and replaces state when the authenticated user changes", async () => {
+    const { result, rerender } = renderHook(() => useTransaction(), { wrapper });
+    await waitFor(() => expect(result.current.transactions[0]?.id).toBe("tx1"));
+    expect(result.current.groups.map((group) => group.name)).toEqual(["Newer", "Older"]);
+
+    mocks.user = { uid: "u2" };
+    rerender();
+
+    await waitFor(() => expect(result.current.transactions[0]?.id).toBe("tx2"));
+    expect(result.current.transactions[0]?.title).toBe("New user income");
+    expect(result.current.groups.map((group) => group.name)).toEqual(["New user's group"]);
+    expect(mocks.unsubscribers.slice(0, 2).every((unsubscribe) => unsubscribe.mock.calls.length === 1)).toBe(true);
+    expect(mocks.onSnapshot).toHaveBeenCalledWith("transactions-ref:u2", expect.any(Function), expect.any(Function));
   });
 });
