@@ -6,12 +6,14 @@ type WalletCardProps = {
   wallet: Wallet;
   onEdit: (wallet: Wallet) => void;
   handleDeleteRequest: (wallet: Wallet) => void;
+  deleteDisabled?: boolean;
 };
 
 const WalletCard = ({
   wallet,
   onEdit,
   handleDeleteRequest,
+  deleteDisabled = false,
 }: WalletCardProps) => {
   const formattedBalance = new Intl.NumberFormat(undefined, {
     style: "currency",
@@ -173,6 +175,7 @@ const WalletCard = ({
 
           <Button
             onClick={() => handleDeleteRequest(wallet)}
+            disabled={deleteDisabled}
             className="
               flex-1
               rounded-xl

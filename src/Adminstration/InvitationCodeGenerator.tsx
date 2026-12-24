@@ -11,6 +11,7 @@ import {
 import { useInvitations } from "../hooks/useInvitations";
 import AuthorizationError from "../components/constants/AuthorizationError";
 import Button from "../components/ui/Button";
+import { useOnlineStatus } from "../hooks/useOnlineStatus";
 
 const InvitationsPage = () => {
     const {
@@ -23,6 +24,7 @@ const InvitationsPage = () => {
     const [generating, setGenerating] = useState(false);
     const [copiedCode, setCopiedCode] = useState<string | null>(null);
     const [error, setError] = useState("");
+    const isOnline = useOnlineStatus();
 
     if (!canManageInvitations) {
         return <AuthorizationError />;
@@ -96,7 +98,7 @@ const InvitationsPage = () => {
 
                 <Button
                     onClick={handleGenerate}
-                    disabled={generating}
+                    disabled={generating || !isOnline}
                     size="large"
                     leftIcon={<Plus size={18} />}
                     className="w-full sm:w-auto"
@@ -104,6 +106,11 @@ const InvitationsPage = () => {
                     {generating ? "Generating..." : "Generate Code"}
                 </Button>
             </div>
+            {!isOnline && (
+                <p className="text-sm text-[var(--expense)]">
+                    Invitation management requires an internet connection.
+                </p>
+            )}
 
             {/* Error */}
             {error && (

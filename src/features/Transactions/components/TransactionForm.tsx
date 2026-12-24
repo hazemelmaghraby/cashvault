@@ -193,6 +193,11 @@ const TransactionForm = ({
             return false;
         }
 
+        if (!selectedWallet) {
+            alert("Wallet not found");
+            return false;
+        }
+
         /*
         Transfer validation
         */
@@ -242,6 +247,11 @@ const TransactionForm = ({
                 return false;
             }
 
+            if (selectedWallet.balance < formData.amount) {
+                alert("Insufficient balance");
+                return false;
+            }
+
             if (
                 selectedWallet.currency !==
                 destinationWallet.currency
@@ -271,6 +281,14 @@ const TransactionForm = ({
                 "Please select a category"
             );
 
+            return false;
+        }
+
+        if (
+            formData.type === "expense" &&
+            selectedWallet.balance < formData.amount
+        ) {
+            alert("Insufficient balance");
             return false;
         }
 

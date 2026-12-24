@@ -21,6 +21,7 @@ import {
 } from "../../utils/animations";
 import { useNavigate } from "react-router-dom";
 import PleaseSignInPage from "../../components/constants/PleaseSignInPage";
+import { useOnlineStatus } from "../../hooks/useOnlineStatus";
 
 const TransactionsPage = () => {
   const pageRef = useRef<HTMLDivElement>(null);
@@ -40,6 +41,7 @@ const TransactionsPage = () => {
   const { wallets } = useWallet();
   const { categories } = useCategory();
   const { user } = useAuth();
+  const isOnline = useOnlineStatus();
 
   const walletOptions = wallets.map((wallet: Wallet) => ({
     value: wallet.id,
@@ -55,6 +57,8 @@ const TransactionsPage = () => {
     removeTransaction,
     createTransactionGroup,
     deleteTransactionGroup,
+    offlineTransactionCount,
+    failedOfflineTransactionCount,
   } = useTransaction();
 
   // =========================================================
@@ -537,6 +541,7 @@ const TransactionsPage = () => {
 
           <Button
             onClick={() => setIsGroupCreateOpen(true)}
+            disabled={!isOnline}
             className="w-full rounded-xl border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-5 py-2.5 text-sm font-semibold text-[var(--accent)] transition-all hover:bg-[var(--accent)]/20 sm:w-auto"
           >
             + Create Group
@@ -551,6 +556,7 @@ const TransactionsPage = () => {
 
           <Button
             onClick={openTransactionsClearModal}
+            disabled={!isOnline || offlineTransactionCount > 0 || failedOfflineTransactionCount > 0}
             className="w-full rounded-xl border border-amber-50 bg-transparent px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[var(--accent-hover)] sm:w-auto"
           >
             Clear All Transactions
@@ -558,12 +564,32 @@ const TransactionsPage = () => {
 
           <Button
             onClick={WalletClearModal}
+            disabled={!isOnline || offlineTransactionCount > 0}
             className="w-full rounded-xl border border-gray-500 bg-[var(--accent)]/90 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[var(--accent-hover)] sm:w-auto sm:col-span-2"
           >
             Clear All Wallets Balances
           </Button>
         </div>
       </div>
+
+      {(!isOnline || offlineTransactionCount > 0 || failedOfflineTransactionCount > 0) && (
+        <div
+          className={`rounded-xl border px-4 py-3 text-sm ${
+            failedOfflineTransactionCount > 0
+              ? "border-[var(--expense)]/30 bg-[var(--expense)]/10 text-[var(--expense)]"
+              : "border-[var(--warning)]/30 bg-[var(--warning)]/10 text-[var(--text-primary)]"
+          }`}
+          role={failedOfflineTransactionCount > 0 ? "alert" : "status"}
+        >
+          {!isOnline && "You are offline. "}
+          {offlineTransactionCount > 0 &&
+            `${offlineTransactionCount} transaction${offlineTransactionCount === 1 ? "" : "s"} waiting to sync. `}
+          {failedOfflineTransactionCount > 0 &&
+            `${failedOfflineTransactionCount} transaction${failedOfflineTransactionCount === 1 ? "" : "s"} could not sync. Review or delete the failed entries below.`}
+          {isOnline && offlineTransactionCount === 0 && failedOfflineTransactionCount === 0 &&
+            "Some actions are unavailable until you reconnect."}
+        </div>
+      )}
 
       {/* ===================================================== */}
       {/* SEARCH & SORT */}
@@ -859,6 +885,7 @@ const TransactionsPage = () => {
                               onClick={() =>
                                 handleDeleteGroup(group.id, group.name)
                               }
+                              disabled={!isOnline}
                               className="rounded-lg border border-[var(--expense)]/30 bg-[var(--expense)]/5 px-3 py-2 text-xs font-semibold text-[var(--expense)] transition-colors hover:bg-[var(--expense)]/10"
                             >
                               Delete Group
@@ -901,7 +928,9 @@ const TransactionsPage = () => {
                                     toWalletName={toWallet}
                                     onDelete={handleDeleteTransaction}
                                     onAddToGroup={
-                                      groups.length > 0 ? handleOpenAddToGroup : undefined
+                                      isOnline && groups.length > 0
+                                        ? handleOpenAddToGroup
+                                        : undefined
                                     }
                                     onReceipt={(transaction) => {
                                       navigate(
@@ -947,7 +976,9 @@ const TransactionsPage = () => {
                     toWalletName={toWallet}
                     onDelete={handleDeleteTransaction}
                     onAddToGroup={
-                      groups.length > 0 ? handleOpenAddToGroup : undefined
+                      isOnline && groups.length > 0
+                        ? handleOpenAddToGroup
+                        : undefined
                     }
                     onReceipt={(transaction) => {
                       navigate(

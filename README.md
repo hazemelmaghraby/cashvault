@@ -92,6 +92,12 @@ Transactions are at the center of CashVault. The application supports three prim
 
 A transaction can include: ID, title, description, type, amount, currency, category, source/destination wallet, date, status, balance before/after, receipt information, and creation/update timestamps.
 
+### 📴 Offline Support
+
+CashVault caches the app shell and previously loaded Firestore data. New income, expense, and transfer transactions can be recorded offline; they are stored locally, shown with a sync status, and submitted when connectivity returns. Wallet balances include pending entries, and Firestore revalidates them during sync. Transactions rejected during sync are marked with the reason and can be discarded.
+
+Administration actions, manual edits to existing wallet balances, clearing transactions or balances, wallet deletion, and transaction-group management require an internet connection. New transactions may still be queued for an existing group. Editing or deleting an already-synced transaction also requires connectivity.
+
 ### 🗂️ Grouped Transactions
 
 CashVault supports grouped transactions to keep larger transaction histories organized and easier to navigate.

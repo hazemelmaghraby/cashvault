@@ -27,6 +27,9 @@ export const addTransaction = async (
     const groupRef = transaction.groupId ? refs.group(transaction.groupId) : null;
 
     await firestoreTransaction(db, async (tx) => {
+        const existingTransaction = await tx.get(transactionRef);
+        if (existingTransaction.exists()) return;
+
         const walletSnapshot = await tx.get(walletRef);
         if (!walletSnapshot.exists()) throw new Error("Wallet not found");
 
@@ -103,6 +106,9 @@ export const transferMoney = async (
     const groupRef = transaction.groupId ? refs.group(transaction.groupId) : null;
 
     await firestoreTransaction(db, async (tx) => {
+        const existingTransaction = await tx.get(transactionRef);
+        if (existingTransaction.exists()) return;
+
         const [sourceSnapshot, destinationSnapshot] = await Promise.all([
             tx.get(sourceWalletRef),
             tx.get(destinationWalletRef),

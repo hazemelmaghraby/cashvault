@@ -17,11 +17,13 @@ import {
     setDoc,
     where,
     getDocs,
+    getDocsFromServer,
     limit,
     runTransaction,
 } from "firebase/firestore";
 
 import { db } from "../firebase/firestore";
+import { requireServerConnection } from "../firebase/requireServerConnection";
 import { useAuth } from "./AuthContext";
 
 import type { Invitation } from "../Adminstration/types/InvitationTypes";
@@ -167,6 +169,8 @@ export const InvitationProvider = ({
             );
         }
 
+        await requireServerConnection(user.uid);
+
         const invitationsRef = collection(db, "invitations");
 
         for (let attempt = 0; attempt < 5; attempt++) {
@@ -179,7 +183,7 @@ export const InvitationProvider = ({
                 limit(1)
             );
 
-            const existingCodes = await getDocs(existingCodeQuery);
+            const existingCodes = await getDocsFromServer(existingCodeQuery);
 
             if (!existingCodes.empty) continue;
 

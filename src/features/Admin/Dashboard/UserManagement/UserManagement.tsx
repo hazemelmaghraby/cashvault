@@ -27,6 +27,8 @@ import Select from "../../../../components/ui/Select";
 import type { UserRole } from "../../../../constants/types/RoleTypes";
 import { useAuth } from "../../../../context/AuthContext";
 import { db } from "../../../../firebase/firestore";
+import { requireServerConnection } from "../../../../firebase/requireServerConnection";
+import { useOnlineStatus } from "../../../../hooks/useOnlineStatus";
 import type { UserProfile, UserStatus } from "../../../Auth/types/userTypes";
 
 type ManagedUser = UserProfile;
@@ -95,6 +97,7 @@ function statusStyle(status: UserStatus): string {
 
 export default function UserManagement() {
     const { profile, user, loading: authLoading } = useAuth();
+    const isOnline = useOnlineStatus();
     const [users, setUsers] = useState<ManagedUser[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -209,6 +212,7 @@ export default function UserManagement() {
                 updatedAt: serverTimestamp(),
                 ...(isOwner ? { role: roleDraft } : {}),
             };
+            await requireServerConnection(user.uid);
             await updateDoc(doc(db, "users", selectedUser.uid), updates);
             setSaveSuccess("Account updated successfully.");
         } catch (saveFailure) {
@@ -455,11 +459,16 @@ export default function UserManagement() {
                                 )}
                                 {saveError && <p role="alert" className="text-sm text-[var(--expense)]">{saveError}</p>}
                                 {saveSuccess && <p role="status" className="text-sm text-[var(--income)]">{saveSuccess}</p>}
+                                {!isOnline && (
+                                    <p className="text-sm text-[var(--text-muted)]">
+                                        Account changes require an internet connection.
+                                    </p>
+                                )}
                                 <div className="flex justify-end gap-2">
                                     <Button type="button" variant="outline" onClick={closeProfile} disabled={saving}>
                                         Close
                                     </Button>
-                                    <Button type="button" onClick={saveChanges} Loading={saving}>
+                                    <Button type="button" onClick={saveChanges} Loading={saving || !isOnline} disabled={saving || !isOnline}>
                                         {saving ? "Saving..." : "Save changes"}
                                     </Button>
                                 </div>

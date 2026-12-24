@@ -1,9 +1,11 @@
-import { getDocs, writeBatch } from "firebase/firestore";
+import { getDocsFromServer, writeBatch } from "firebase/firestore";
 import { db } from "../../firebase/firestore";
+import { requireServerConnection } from "../../firebase/requireServerConnection";
 import { FIRESTORE_BATCH_LIMIT, userRefs } from "./transactionHelpers";
 
 export const clearAllWalletsBalances = async (userId: string): Promise<void> => {
-    const walletsSnapshot = await getDocs(userRefs(userId).wallets());
+    await requireServerConnection(userId);
+    const walletsSnapshot = await getDocsFromServer(userRefs(userId).wallets());
     if (walletsSnapshot.empty) return;
 
     const batch = writeBatch(db);
@@ -15,10 +17,11 @@ export const clearAllWalletsBalances = async (userId: string): Promise<void> => 
 };
 
 export const clearTransactions = async (userId: string): Promise<void> => {
+    await requireServerConnection(userId);
     const refs = userRefs(userId);
     const [transactionSnapshot, groupSnapshot] = await Promise.all([
-        getDocs(refs.transactions()),
-        getDocs(refs.groups()),
+        getDocsFromServer(refs.transactions()),
+        getDocsFromServer(refs.groups()),
     ]);
 
     const docRefs = [

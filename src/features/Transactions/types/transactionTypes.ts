@@ -28,7 +28,9 @@ export interface Transaction {
     currency: string;
     status: "completed" | "pending" | "cancelled";
 
-     groupId?: string;
+    groupId?: string;
+    localSyncStatus?: "queued" | "failed" | "synced";
+    localSyncError?: string;
 }
 
 export interface TransactionGroup {

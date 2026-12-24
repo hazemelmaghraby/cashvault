@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Button from "../../../components/ui/Button";
 import { useTransaction } from "../../../hooks/useTransaction";
+import { useOnlineStatus } from "../../../hooks/useOnlineStatus";
 
 type ClearTransactionsModalProps = {
   onClose: () => void;
@@ -8,6 +9,7 @@ type ClearTransactionsModalProps = {
 
 const ClearTransactionsModal = ({ onClose }: ClearTransactionsModalProps) => {
   const { clearTransactions } = useTransaction();
+  const isOnline = useOnlineStatus();
   const [isClearing, setIsClearing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,6 +37,11 @@ const ClearTransactionsModal = ({ onClose }: ClearTransactionsModalProps) => {
           Are you sure you want to permanently delete all transactions? This
           action cannot be undone.
         </p>
+        {!isOnline && (
+          <p className="mt-2 text-sm text-red-500">
+            Clearing transactions requires an internet connection.
+          </p>
+        )}
         {error && (
           <p className="mt-2 text-sm text-red-500" role="alert">
             {error}
@@ -49,7 +56,7 @@ const ClearTransactionsModal = ({ onClose }: ClearTransactionsModalProps) => {
         <Button
           variant="danger"
           onClick={handleConfirmClear}
-          disabled={isClearing}
+          disabled={isClearing || !isOnline}
         >
           {isClearing ? "Clearing..." : "Clear All Transactions"}
         </Button>

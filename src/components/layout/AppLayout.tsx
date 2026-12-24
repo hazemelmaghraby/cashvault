@@ -9,6 +9,7 @@ import { Outlet, NavLink, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 
 import AccountDrawer from "./AccountDrawer";
+import { useConnectivityStatus } from "../../hooks/useOnlineStatus";
 
 const ROLE_STYLES = {
   user: {
@@ -84,6 +85,7 @@ const ROLE_STYLES = {
 
 const AppLayout = () => {
   useWidgetSync();
+  const connectivityStatus = useConnectivityStatus();
   const location = useLocation();
 
 const [accountDrawerOpen, setAccountDrawerOpen] = useState(false);
@@ -142,6 +144,17 @@ useEffect(() => {
         text-[var(--text-primary)]
       "
     >
+
+      {connectivityStatus !== "online" && (
+        <div
+          className="sticky top-0 z-50 border-b border-[var(--warning)]/30 bg-[var(--warning)]/10 px-4 py-2 text-center text-sm text-[var(--text-primary)]"
+          role="status"
+        >
+          {connectivityStatus === "checking"
+            ? "Checking connection to CashVault..."
+            : "Can't reach CashVault: previously loaded data may be available; queued transactions will sync when the connection returns."}
+        </div>
+      )}
 
       {/* ========================================================= */}
       {/* ROLE BACKGROUND GLOW */}

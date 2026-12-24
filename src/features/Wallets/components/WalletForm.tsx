@@ -10,9 +10,10 @@ import Button from "../../../components/ui/Button";
 type WalletFormProps = {
     onSubmit: (wallet: Wallet) => void;
     wallet?: Wallet;
+    canEditBalance: boolean;
 };
 
-const WalletForm = ({ onSubmit, wallet }: WalletFormProps) => {
+const WalletForm = ({ onSubmit, wallet, canEditBalance }: WalletFormProps) => {
     type WalletFormData = Omit<Wallet, "id" | "icon">;
     const [formData, setFormData] = useState<WalletFormData>({
         name: wallet?.name ?? "", // if wallet is provided ( being edited), use its details; otherwise, use an empty string (for creating a new wallet)
@@ -88,7 +89,13 @@ const WalletForm = ({ onSubmit, wallet }: WalletFormProps) => {
                 value={formData.balance}
                 onChange={(e) => handleChange("balance", Number(e.target.value))}
                 errorMessage={errors.errorBalance}
+                disabled={Boolean(wallet) && !canEditBalance}
             />
+            {wallet && !canEditBalance && (
+                <p className="-mt-3 text-xs text-[var(--text-muted)]">
+                    Balance edits require an internet connection.
+                </p>
+            )}
             <Select
                 label="Currency"
                 value={formData.currency}

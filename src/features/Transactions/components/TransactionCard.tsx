@@ -4,6 +4,7 @@ import Button from "../../../components/ui/Button";
 import Card from "../../../components/ui/Card";
 import Modal from "../../../components/ui/Modal";
 import { useCategory } from "../../../hooks/useCategories";
+import { useOnlineStatus } from "../../../hooks/useOnlineStatus";
 
 type TransactionCardProps = {
   transaction: Transaction;
@@ -24,6 +25,7 @@ const TransactionCard = ({
   onAddToGroup,
 }: TransactionCardProps) => {
   const { categories } = useCategory();
+  const isOnline = useOnlineStatus();
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
   const category = categories.find(
@@ -184,6 +186,24 @@ const TransactionCard = ({
                   {" • "}
                   {categoryName}
                 </p>
+                {transaction.localSyncStatus && (
+                  <p
+                    className={`mt-1 text-xs ${
+                      transaction.localSyncStatus === "failed"
+                        ? "text-[var(--expense)]"
+                        : transaction.localSyncStatus === "queued"
+                          ? "text-[var(--warning)]"
+                          : "text-[var(--income)]"
+                    }`}
+                    role={transaction.localSyncStatus === "failed" ? "alert" : undefined}
+                  >
+                    {transaction.localSyncStatus === "queued"
+                      ? "Saved on this device · waiting to sync"
+                      : transaction.localSyncStatus === "failed"
+                        ? `Not synced: ${transaction.localSyncError ?? "Please review this transaction."}`
+                        : "Synced"}
+                  </p>
+                )}
 
                 <p className="mt-1 truncate text-sm text-[var(--text-muted)] sm:text-[15px]">
                   {transaction.type === "transfer"
@@ -642,6 +662,11 @@ const TransactionCard = ({
               <Button
                 type="button"
                 onClick={handleDelete}
+                disabled={
+                  !isOnline &&
+                  transaction.localSyncStatus !== "queued" &&
+                  transaction.localSyncStatus !== "failed"
+                }
                 className="
                   w-full
                   rounded-xl

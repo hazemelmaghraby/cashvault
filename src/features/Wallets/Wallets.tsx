@@ -10,12 +10,14 @@ import {
   animateListIn,
 } from "../../utils/animations";
 import ClearBalances from "./components/ClearBalances";
+import { useOnlineStatus } from "../../hooks/useOnlineStatus";
 
 
 const WalletsPage = () => {
   const [isOpened, setIsOpened] = useState(false);
 
   const { wallets, addWallet, updateWallet, removeWallet, loading } = useWallet();
+  const isOnline = useOnlineStatus();
   const [selectedWallet, setSelectedWallet] = useState<Wallet | undefined>(undefined);
   const [walletToDelete, setWalletToDelete] = useState<Wallet | undefined>(undefined);
   const [walletsClearingModalOpen, setWalletsClearingModalOpen] = useState(false);
@@ -46,26 +48,40 @@ const WalletsPage = () => {
     setIsOpened(true);
   };
 
-  const handleSaveWallets = (wallet: Wallet) => {
-    if (selectedWallet) {
-      updateWallet(wallet)
+  const handleSaveWallets = async (wallet: Wallet) => {
+    try {
+      const save = selectedWallet ? updateWallet(wallet) : addWallet(wallet);
+      if (!isOnline) {
+        setSelectedWallet(undefined);
+        setIsOpened(false);
+        void save.catch((error: unknown) => {
+          console.error("Offline wallet change failed to sync:", error);
+          alert(error instanceof Error ? error.message : "Unable to sync wallet changes.");
+        });
+        return;
+      }
+
+      await save;
       setSelectedWallet(undefined);
-    } else {
-      addWallet(wallet)
+      setIsOpened(false);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Unable to save wallet.");
     }
-    setIsOpened(false);
   };
 
   const handleDeleteWalletBtn = (wallet: Wallet) => {
     setWalletToDelete(wallet);
   }
 
-  const handleDeleteWallet = () => {
+  const handleDeleteWallet = async () => {
     if (!walletToDelete) return;
 
-    removeWallet(walletToDelete.id)
-
-    setWalletToDelete(undefined);
+    try {
+      await removeWallet(walletToDelete.id);
+      setWalletToDelete(undefined);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Unable to delete wallet.");
+    }
   };
 
   const handleClearBalances = () => {
@@ -118,6 +134,7 @@ const WalletsPage = () => {
 
                 <Button
           onClick={handleClearBalances}
+                  disabled={!isOnline}
           className="
           w-full
           rounded-xl
@@ -220,6 +237,7 @@ const WalletsPage = () => {
                 wallet={wallet}
                 onEdit={handleEditWallet}
                 handleDeleteRequest={handleDeleteWalletBtn}
+                deleteDisabled={!isOnline}
               />
             </div>
           ))}
@@ -237,6 +255,7 @@ const WalletsPage = () => {
         <WalletForm
           onSubmit={handleSaveWallets}
           wallet={selectedWallet}
+          canEditBalance={isOnline}
         />
       </Modal>
 
@@ -280,6 +299,7 @@ const WalletsPage = () => {
 
             <Button
               onClick={handleDeleteWallet}
+              disabled={!isOnline}
               className="
               w-full
               rounded-xl
@@ -302,6 +322,11 @@ const WalletsPage = () => {
             </Button>
 
           </div>
+          {!isOnline && (
+            <p className="text-sm text-[var(--expense)]">
+              Deleting a wallet requires an internet connection.
+            </p>
+          )}
 
         </div>
 
