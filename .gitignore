@@ -24,4 +24,5 @@ dist-ssr
 *.sw?
 .env
 release
-Map.txt
+/Map.txt
+/LandingPage.tsx

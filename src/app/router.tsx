@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, createHashRouter } from "react-router-dom";
 
 import AppLayout from "../components/layout/AppLayout";
 
@@ -15,14 +15,16 @@ import RegisterPage from "../features/Auth/Register";
 import LoginPage from "../features/Auth/Login";
 import NotFound from "../components/constants/NotFound";
 import AdminDashboard from "../features/Admin/Dashboard/AdminDashboard";
+import UserManagement from "../features/Admin/Dashboard/UserManagement/UserManagement";
 
 import ReceiptPage from "../features/Transactions/pages/TransactionReceiptPage";
-import LandingPage from "../features/LandingPage";
 import InvitationCodeGenerator from "../Adminstration/InvitationCodeGenerator";
+import LandingPage from "../features/Landing/LandingPage";
+import { detectRuntime } from "../features/Landing/platform/detectRuntime";
 export const APP_VERSION = import.meta.env.PACKAGE_VERSION;
 import { ROUTES } from "../utils/Routes";
 
-const router = createBrowserRouter([
+const routes = [
   // =========================================================
   // PUBLIC ROUTES
   // =========================================================
@@ -107,9 +109,18 @@ const router = createBrowserRouter([
       {
         path: ROUTES.adminDashboard,
         element: <AdminDashboard />,
+      },
+      {
+        path: ROUTES.adminUsers,
+        element: <UserManagement />,
       }
     ],
   },
-]);
+];
+
+const router =
+  detectRuntime().runtime === "electron"
+    ? createHashRouter(routes)
+    : createBrowserRouter(routes);
 
 export default router;

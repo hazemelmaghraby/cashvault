@@ -12,6 +12,7 @@ type TransactionCardProps = {
   onReceipt?: (transaction: Transaction) => void;
   onEdit?: (transaction: Transaction) => void;
   onDelete?: (transaction: Transaction) => void;
+  onAddToGroup?: (transaction: Transaction) => void;
 };
 
 const TransactionCard = ({
@@ -20,6 +21,7 @@ const TransactionCard = ({
   walletName,
   toWalletName,
   onReceipt,
+  onAddToGroup,
 }: TransactionCardProps) => {
   const { categories } = useCategory();
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -256,8 +258,8 @@ const TransactionCard = ({
                   text-[var(--text-primary)]
                   transition-all
                   duration-200
-                  hover:border-[var(--accent)]/40
-                  hover:text-[var(--accent)]
+                  hover:bg-[var(--surface-elevated)/10]
+                  hover:text-[var(--text-primary)]
                   focus:outline-none
                   focus:ring-2
                   focus:ring-[var(--accent)]/20
@@ -573,8 +575,8 @@ const TransactionCard = ({
                   font-semibold
                   text-[var(--text-primary)]
                   transition-all
-                  hover:border-[var(--accent)]/40
-                  hover:text-[var(--accent)]
+                  hover:bg-[var(--surface-elevated)/10]
+                hover:text-[var(--text-primary)]
                   sm:w-auto
                 "
               >
@@ -621,6 +623,20 @@ const TransactionCard = ({
             >
               Close
             </Button>
+
+            {onAddToGroup && !transaction.groupId && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  onAddToGroup(transaction);
+                  setIsDetailsOpen(false);
+                }}
+                className="w-full sm:w-auto"
+              >
+                Add to Group
+              </Button>
+            )}
 
             {onDelete && (
               <Button

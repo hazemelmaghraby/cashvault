@@ -12,6 +12,8 @@ export const ROUTES = {
   login: "/login",
   transactionPage: "transactions/:transactionId/receipt",
   adminDashboard: "/admin/dashboard",
+  adminUsers: "/admin/users",
   invitationCodeGenerator: "/admin/invitations",
   notFound: "*",
+  // landingTest: "ltest",
 } as const;

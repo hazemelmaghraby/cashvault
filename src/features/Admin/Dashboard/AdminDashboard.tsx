@@ -45,7 +45,7 @@ const navigationOptions: NavigationOption[] = [
         description: "Browse accounts, inspect profiles, and manage users.",
         path: "/admin/users",
         icon: Users,
-        roles: ["owner", "admin", "moderator"],
+        roles: ["owner", "admin"],
     },
     {
         title: "Invitation Management",
@@ -579,12 +579,14 @@ export default function AdminDashboard() {
                             </p>
                         </div>
 
-                        <Link
-                            to="/admin/users"
-                            className="text-xs font-medium text-[var(--accent)] transition hover:text-[var(--accent-hover)]"
-                        >
-                            View all
-                        </Link>
+                        {(profile.role === "owner" || profile.role === "admin") && (
+                            <Link
+                                to="/admin/users"
+                                className="text-xs font-medium text-[var(--accent)] transition hover:text-[var(--accent-hover)]"
+                            >
+                                View all
+                            </Link>
+                        )}
                     </div>
 
                     {loading ? (

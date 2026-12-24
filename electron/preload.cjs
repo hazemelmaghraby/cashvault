@@ -13,3 +13,7 @@ contextBridge.exposeInMainWorld("cashVaultDesktop", {
   focus: () =>
     ipcRenderer.invoke("desktop:focus"),
 });
+
+contextBridge.exposeInMainWorld("cashVaultEnvironment", {
+  runtime: "electron",
+});

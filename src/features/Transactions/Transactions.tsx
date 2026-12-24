@@ -51,6 +51,7 @@ const TransactionsPage = () => {
     groups,
     addTransaction,
     transferMoney,
+    addTransactionToGroup,
     removeTransaction,
     createTransactionGroup,
     deleteTransactionGroup,
@@ -62,6 +63,9 @@ const TransactionsPage = () => {
 
   const [isOpened, setIsOpened] = useState(false);
   const [isGroupCreateOpen, setIsGroupCreateOpen] = useState(false);
+  const [transactionToGroup, setTransactionToGroup] =
+    useState<Transaction | null>(null);
+  const [targetGroupId, setTargetGroupId] = useState("");
 
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
 
@@ -242,6 +246,27 @@ const TransactionsPage = () => {
         error instanceof Error
           ? error.message
           : "Failed to delete transaction"
+      );
+    }
+  };
+
+  const handleOpenAddToGroup = (transaction: Transaction) => {
+    setTransactionToGroup(transaction);
+    setTargetGroupId("");
+  };
+
+  const handleAddTransactionToGroup = async () => {
+    if (!transactionToGroup || !targetGroupId) return;
+
+    try {
+      await addTransactionToGroup(transactionToGroup.id, targetGroupId);
+      setTransactionToGroup(null);
+      setTargetGroupId("");
+    } catch (error) {
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Failed to add transaction to group"
       );
     }
   };
@@ -875,6 +900,9 @@ const TransactionsPage = () => {
                                     walletName={wallet?.name ?? "Unknown Wallet"}
                                     toWalletName={toWallet}
                                     onDelete={handleDeleteTransaction}
+                                    onAddToGroup={
+                                      groups.length > 0 ? handleOpenAddToGroup : undefined
+                                    }
                                     onReceipt={(transaction) => {
                                       navigate(
                                         `/transactions/${transaction.id}/receipt`
@@ -918,6 +946,9 @@ const TransactionsPage = () => {
                     walletName={wallet?.name ?? "Unknown Wallet"}
                     toWalletName={toWallet}
                     onDelete={handleDeleteTransaction}
+                    onAddToGroup={
+                      groups.length > 0 ? handleOpenAddToGroup : undefined
+                    }
                     onReceipt={(transaction) => {
                       navigate(
                         `/transactions/${transaction.id}/receipt`
@@ -1029,6 +1060,54 @@ const TransactionsPage = () => {
           walletOptions={walletOptions}
           onSubmit={handleSaveTransaction}
         />
+      </Modal>
+
+      <Modal
+        isOpen={transactionToGroup !== null}
+        onClose={() => {
+          setTransactionToGroup(null);
+          setTargetGroupId("");
+        }}
+        title="Add Transaction to Group"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-[var(--text-muted)]">
+            Choose a group for {transactionToGroup?.title}. This will not
+            change your wallet balance.
+          </p>
+
+          <Select
+            label="Group"
+            options={[
+              { value: "", label: "Select a group" },
+              ...groups.map((group) => ({
+                value: group.id,
+                label: group.name,
+              })),
+            ]}
+            value={targetGroupId}
+            onChange={(event) => setTargetGroupId(event.target.value)}
+          />
+
+          <div className="flex flex-col-reverse gap-3 border-t border-[var(--border)] pt-4 sm:flex-row sm:justify-end">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setTransactionToGroup(null);
+                setTargetGroupId("");
+              }}
+            >
+              Cancel
+            </Button>
+
+            <Button
+              onClick={handleAddTransactionToGroup}
+              disabled={!targetGroupId}
+            >
+              Add to Group
+            </Button>
+          </div>
+        </div>
       </Modal>
 
       {/* ===================================================== */}

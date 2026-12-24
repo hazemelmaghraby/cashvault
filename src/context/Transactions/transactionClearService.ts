@@ -1,0 +1,34 @@
+import { getDocs, writeBatch } from "firebase/firestore";
+import { db } from "../../firebase/firestore";
+import { FIRESTORE_BATCH_LIMIT, userRefs } from "./transactionHelpers";
+
+export const clearAllWalletsBalances = async (userId: string): Promise<void> => {
+    const walletsSnapshot = await getDocs(userRefs(userId).wallets());
+    if (walletsSnapshot.empty) return;
+
+    const batch = writeBatch(db);
+    walletsSnapshot.forEach((walletDoc) => {
+        batch.update(walletDoc.ref, { balance: 0 });
+    });
+
+    await batch.commit();
+};
+
+export const clearTransactions = async (userId: string): Promise<void> => {
+    const refs = userRefs(userId);
+    const [transactionSnapshot, groupSnapshot] = await Promise.all([
+        getDocs(refs.transactions()),
+        getDocs(refs.groups()),
+    ]);
+
+    const docRefs = [
+        ...transactionSnapshot.docs.map((item) => item.ref),
+        ...groupSnapshot.docs.map((item) => item.ref),
+    ];
+
+    for (let i = 0; i < docRefs.length; i += FIRESTORE_BATCH_LIMIT) {
+        const batch = writeBatch(db);
+        docRefs.slice(i, i + FIRESTORE_BATCH_LIMIT).forEach((ref) => batch.delete(ref));
+        await batch.commit();
+    }
+};
