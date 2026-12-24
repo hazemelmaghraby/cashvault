@@ -1,5 +1,5 @@
 
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
@@ -72,6 +72,25 @@ export default defineConfig(({ mode }) => {
           ]
         : []),
     ],
+
+    test: {
+  environment: "jsdom",
+  setupFiles: ["./tests/setup.ts"],
+  include: ["src/**/*.{test,spec}.{ts,tsx}"],
+  clearMocks: true,
+  restoreMocks: true,
+
+  coverage: {
+    provider: "v8",
+    reporter: ["text", "html", "lcov"],
+    include: ["src/**/*.{ts,tsx}"],
+    exclude: [
+      "**/*.d.ts",
+      "**/*.test.{ts,tsx}",
+      "**/*.spec.{ts,tsx}",
+    ],
+  },
+},
 
     define: {
       "import.meta.env.PACKAGE_VERSION": JSON.stringify(

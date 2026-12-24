@@ -15,7 +15,6 @@ const Modal = ({
   title,
   children,
 }: ModalProps) => {
-  if (!isOpen) return null;
   const backdropRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
 
@@ -52,6 +51,8 @@ const Modal = ({
 
     return () => context.revert();
   }, [isOpen]);
+
+  if (!isOpen) return null;
 
   return (
     <div
