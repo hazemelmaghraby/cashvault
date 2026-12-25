@@ -1,0 +1,46 @@
+
+name: 🚀 Improvement
+description: Suggest an improvement to an existing CashVault feature.
+title: "[IMPROVEMENT] "
+labels: ["improvement", "needs-triage"]
+body:
+  - type: textarea
+    id: feature
+    attributes:
+      label: Existing Feature
+      description: Which existing feature needs improvement?
+      placeholder: Describe the feature...
+    validations:
+      required: true
+
+  - type: textarea
+    id: limitation
+    attributes:
+      label: Current Limitation
+      description: What could be better about it?
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested Improvement
+      description: How would you improve it?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options:
+        - Web
+        - Android
+        - Windows Desktop
+        - All Platforms
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Context

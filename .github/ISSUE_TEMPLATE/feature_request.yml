@@ -1,0 +1,52 @@
+
+name: ✨ Feature Request
+description: Suggest a new feature for CashVault.
+title: "[FEATURE] "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea that could make CashVault better?
+        We'd love to hear about it!
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Motivation
+      description: What problem would this feature solve?
+      placeholder: I'm looking for a way to...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the feature you'd like to see.
+      placeholder: I would like CashVault to...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Have you considered any alternative solutions?
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Preferred Platform
+      multiple: true
+      options:
+        - Web
+        - Android
+        - Windows Desktop
+        - All Platforms
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Context
+      description: Mockups, screenshots, examples, or anything else relevant.
