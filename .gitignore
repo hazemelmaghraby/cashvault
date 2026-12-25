@@ -26,3 +26,5 @@ dist-ssr
 release
 /Map.txt
 /LandingPage.tsx
+coverage/
+cashvault.wiki/
